@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AYB Voice Daily Report — แบบฟอร์มรายงานหน้างานด้วยเสียง &amp; สรุปตารางอัตโนมัติ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Sarabun"', '"Inter"', 'system-ui', 'sans-serif'],
+            heading: ['"Prompt"', '"Sarabun"', 'sans-serif'],
+          },
+          colors: {
+            stoneBg: '#F6F4EF',
+            stoneCard: '#FFFFFF',
+            pine900: '#132A22',
+            pine800: '#1B3B30',
+            pine700: '#234E3F',
+            pine100: '#E3EFEA',
+            amber500: '#D97706',
+            amber600: '#B45309',
+            amber50: '#FFFBEB',
+            slateInk: '#1E293B',
+          },
+          boxShadow: {
+            card: '0 6px 24px -4px rgba(19, 42, 34, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04)',
+            elevated: '0 12px 32px -6px rgba(19, 42, 34, 0.12)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F6F4EF;
+      color: #1E293B;
+      font-family: 'Sarabun', 'Inter', system-ui, sans-serif;
+    }
+
+    h1, h2, h3, .font-heading {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+    }
+
+    @keyframes micPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 0 10px rgba(220, 38, 38, 0);
+      }
+    }
+
+    .mic-active {
+      animation: micPulse 1.5s infinite;
+      background-color: #DC2626 !important;
+      color: #FFFFFF !important;
+      border-color: #B91C1C !important;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #ECE8DF;
+      border-radius: 9999px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #FFFFFF !important;
+      }
+      .print-sheet {
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+      }
+      .break-avoid {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-100 selection:text-amber-950">
+
+  <!-- Top Header Bar -->
+  <header class="bg-white/95 backdrop-blur border-b border-stone-200/90 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-pine900 text-amber-300 flex items-center justify-center font-heading font-bold text-lg shadow-sm shrink-0">
+          AYB
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-pine900 tracking-tight">
+              AYB Voice Daily Report
+            </h1>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pine100 text-pine800">
+              บริษัท อยุธยา สร้างบ้าน จำกัด
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber50 text-amber-800 border border-amber-200">
+              FM-42-COR • BCC-AYB-DRP-153
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            แบบฟอร์มรายงานหน้างานด้วยเสียง (th-TH) • เพิ่มบรรทัดงานได้ตลอด • สรุปรายงานแบบตารางอัตโนมัติ
+          </p>
+        </div>
+      </div>
+
+      <!-- Top Action Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onclick="saveReportToHistory()"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-pine800 hover:bg-pine900 text-white shadow-sm transition cursor-pointer flex items-center gap-1.5"
+        >
+          <span>💾</span>
+          <span>บันทึกรายงาน</span>
+        </button>
+        <button
+          type="button"
+          onclick="copyLineSummary()"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition cursor-pointer flex items-center gap-1.5"
+        >
+          <span>📲</span>
+          <span>คัดลอกส่ง LINE</span>
+        </button>
+        <button
+          type="button"
+          onclick="exportCsvReport()"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-stone-100 text-slate-800 border border-stone-300 transition cursor-pointer flex items-center gap-1.5"
+        >
+          <span>📥</span>
+          <span>CSV</span>
+        </button>
+        <button
+          type="button"
+          onclick="printDailyReport()"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-stone-100 text-slate-800 border border-stone-300 transition cursor-pointer flex items-center gap-1.5"
+        >
+          <span>🖨️</span>
+          <span>พิมพ์ / PDF</span>
+        </button>
+        <button
+          type="button"
+          onclick="resetSampleData()"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-stone-100 hover:bg-stone-200 text-slate-700 transition cursor-pointer"
+        >
+          รีเซ็ตข้อมูลตั้งต้น
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Safe Feedback Banner (Never uses alert() or confirm()) -->
+  <div id="status-banner" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-4 hidden no-print">
+    <div id="status-banner-box" class="rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 border bg-pine900 text-white border-pine800 shadow-sm">
+      <div class="flex items-center gap-2">
+        <span id="status-banner-icon">✅</span>
+        <span id="status-banner-text">พร้อมใช้งาน</span>
+      </div>
+      <button type="button" onclick="hideBanner()" class="text-xs text-stone-300 hover:text-white cursor-pointer px-2 py-1 rounded-lg">
+        ปิด ✕
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-7">
+
+    <!-- ===================================================================== -->
+    <!-- 1. VOICE COMMAND HUB                                                  -->
+    <!-- ===================================================================== -->
+    <section class="bg-gradient-to-br from-pine900 via-pine800 to-pine700 text-white rounded-3xl p-5 sm:p-7 shadow-elevated space-y-5 no-print">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-amber-200 border border-white/15">
+            <span>🎙️</span>
+            <span>พูดผ่านไมค์ภาษาไทย (th-TH) เพื่อกรอกฟอร์ม &amp; แยกบรรทัดงานอัตโนมัติ</span>
+          </div>
+          <h2 class="text-lg sm:text-2xl font-bold tracking-tight">
+            พูดสรุปรายงานหน้างาน หรือพูดเพิ่มรายการงานใหม่ได้เลย
+          </h2>
+          <p class="text-xs sm:text-sm text-pine100 max-w-3xl leading-relaxed">
+            รองรับการพูดตามหัวข้อ เช่น <em>"โครงการแจ่มจันทร์ วันที่ 8 ธันวาคม 2569 อากาศมีฝนช่วงบ่าย คนบริษัท 15 คน ผู้รับเหมาช่วง 23 คน วันนี้ทำเตรียมเหล็กเสาชั้น 1 และเข้าแบบผนังสระว่ายน้ำ พรุ่งนี้เทสท่อระบายน้ำ"</em> หรือกดจำลองเสียงเพื่อทดสอบทันที
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            id="main-mic-btn"
+            type="button"
+            onclick="toggleMainVoiceRecognition()"
+            class="px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-pine950 shadow-md transition cursor-pointer flex items-center gap-2"
+          >
+            <span id="main-mic-icon">🎤</span>
+            <span id="main-mic-label">เริ่มพูดรายงาน</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="runSimulatedVoiceDemo()"
+            class="px-4 py-3 rounded-2xl text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition cursor-pointer flex items-center gap-2"
+          >
+            <span>✨</span>
+            <span>จำลองเสียงพูด (แจ่มจันทร์ 8 ธ.ค. 69)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Transcript Preview & Parse Action -->
+      <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/15 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="voice-status-text" class="font-semibold text-amber-200">
+            สถานะไมโครโฟน: พร้อมรับคำสั่งเสียงภาษาไทย (th-TH)
+          </span>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="parseTranscriptIntoForm()"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-pine950 transition cursor-pointer"
+            >
+              ⚡ แยกข้อความลงฟอร์ม &amp; เพิ่มบรรทัดงาน
+            </button>
+            <button
+              type="button"
+              onclick="clearTranscript()"
+              class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
+            >
+              ล้างข้อความเสียง
+            </button>
+          </div>
+        </div>
+        <textarea
+          id="voice-transcript-box"
+          rows="2"
+          placeholder="ข้อความจากไมโครโฟนจะปรากฏที่นี่แบบเรียลไทม์ หรือคุณสามารถพิมพ์/วางข้อความเพื่อทดสอบการแยกข้อมูลลงฟอร์มได้..."
+          class="w-full rounded-xl bg-pine950/55 border border-white/15 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-pine100/60 focus:outline-none focus:ring-2 focus:ring-amber-400/60 custom-scroll"
+        ></textarea>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. PROJECT INFO, WEATHER, WORKING HOURS & MANPOWER SUMMARY            -->
+    <!-- ===================================================================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start no-print">
+
+      <!-- Project, Weather & Hours Card (7 cols) -->
+      <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-card space-y-5">
+        <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-600">ส่วนที่ 1</span>
+            <h2 class="text-base sm:text-lg font-bold text-pine900">ข้อมูลโครงการ สภาพอากาศ และเวลาทำงาน</h2>
+          </div>
+          <span class="px-3 py-1 rounded-xl text-xs font-semibold bg-stone-100 text-slate-700">
+            เลขที่: BCC-AYB-DRP-153
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="field-project" class="block text-xs font-bold text-slate-700 mb-1.5">ชื่อโครงการ</label>
+            <input
+              id="field-project"
+              type="text"
+              oninput="syncAllViews()"
+              class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-pine700/30 focus:border-pine700"
+            />
+          </div>
+          <div>
+            <label for="field-date" class="block text-xs font-bold text-slate-700 mb-1.5">วันที่รายงาน</label>
+            <input
+              id="field-date"
+              type="text"
+              oninput="syncAllViews()"
+              class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-pine700/30 focus:border-pine700"
+            />
+          </div>
+          <div>
+            <label for="field-reporter" class="block text-xs font-bold text-slate-700 mb-1.5">ผู้รายงาน / ผู้ควบคุมงาน</label>
+            <input
+              id="field-reporter"
+              type="text"
+              oninput="syncAllViews()"
+              class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-pine700/30 focus:border-pine700"
+            />
+          </div>
+          <div>
+            <label for="field-work-hours" class="block text-xs font-bold text-slate-700 mb-1.5">ช่วงเวลาทำงาน (7.30-12.00 / 13.00-17.30 / 17.30-20.00)</label>
+            <input
+              id="field-work-hours"
+              type="text"
+              oninput="syncAllViews()"
+              class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-pine700/30 focus:border-pine700"
+            />
+          </div>
+        </div>
+
+        <!-- Weather Pills -->
+        <div class="space-y-2 pt-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">สภาพอากาศ / สถานะการทำงาน (แตะเลือกได้ทันที):</span>
+            <span id="weather-selected-label" class="text-xs font-semibold text-pine800">R — ฝนตกทำได้บางส่วน</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-weather="B" onclick="setWeather('B')" class="weather-pill px-3.5 py-2 rounded-xl text-xs font-bold border border-stone-300 bg-stone-50 text-slate-700 hover:bg-stone-100 transition cursor-pointer">
+              ☀️ B ฟ้าโปร่ง
+            </button>
+            <button type="button" data-weather="R" onclick="setWeather('R')" class="weather-pill px-3.5 py-2 rounded-xl text-xs font-bold border border-stone-300 bg-stone-50 text-slate-700 hover:bg-stone-100 transition cursor-pointer">
+              🌦️ R ฝนตกทำได้บางส่วน
+            </button>
+            <button type="button" data-weather="SR" onclick="setWeather('SR')" class="weather-pill px-3.5 py-2 rounded-xl text-xs font-bold border border-stone-300 bg-stone-50 text-slate-700 hover:bg-stone-100 transition cursor-pointer">
+              🌧️ SR ฝนตกทำงานได้
+            </button>
+            <button type="button" data-weather="HR" onclick="setWeather('HR')" class="weather-pill px-3.5 py-2 rounded-xl text-xs font-bold border border-stone-300 bg-stone-50 text-slate-700 hover:bg-stone-100 transition cursor-pointer">
+              ⛈️ HR ฝนตกหนัก
+            </button>
+            <button type="button" data-weather="A" onclick="setWeather('A')" class="weather-pill px-3.5 py-2 rounded-xl text-xs font-bold border border-stone-300 bg-stone-50 text-slate-700 hover:bg-stone-100 transition cursor-pointer">
+              ✅ A ทำงานได้
+            </button>
+            <button type="button" data-weather="N" onclick="setWeather('N')" class="weather-pill px-3.5 py-2 rounded-xl text-xs font-bold border border-stone-300 bg-stone-50 text-slate-700 hover:bg-stone-100 transition cursor-pointer">
+              ⛔ N ไม่ทำงาน
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manpower Totals & Quick Counters Card (5 cols) -->
+      <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-card space-y-4">
+        <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-600">ส่วนที่ 2</span>
+            <h2 class="text-base sm:text-lg font-bold text-pine900">สรุปกำลังคนหน้างาน</h2>
+          </div>
+          <div class="px-4 py-1.5 rounded-2xl bg-pine900 text-amber-300 font-heading font-bold text-base">
+            รวม <span id="total-manpower-display">38</span> คน
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-2xl bg-pine100/60 border border-pine700/20 space-y-2">
+            <div class="text-xs font-bold text-pine900">กำลังคนงานบริษัทฯ</div>
+            <div class="flex items-center justify-between gap-1.5">
+              <button type="button" onclick="stepHeadcount('company', -1)" class="w-9 h-9 rounded-xl bg-white border border-stone-300 font-bold text-base text-slate-800 hover:bg-stone-100 cursor-pointer">−</button>
+              <input id="count-company" type="number" min="0" oninput="recalcTotalsFromInputs()" class="w-16 text-center rounded-xl border border-stone-300 bg-white py-1.5 font-heading font-bold text-base text-pine900" />
+              <button type="button" onclick="stepHeadcount('company', 1)" class="w-9 h-9 rounded-xl bg-pine800 text-white font-bold text-base hover:bg-pine900 cursor-pointer">+</button>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-amber50 border border-amber-200/80 space-y-2">
+            <div class="text-xs font-bold text-amber-950">กำลังคนผู้รับเหมาช่วง</div>
+            <div class="flex items-center justify-between gap-1.5">
+              <button type="button" onclick="stepHeadcount('sub', -1)" class="w-9 h-9 rounded-xl bg-white border border-stone-300 font-bold text-base text-slate-800 hover:bg-stone-100 cursor-pointer">−</button>
+              <input id="count-sub" type="number" min="0" oninput="recalcTotalsFromInputs()" class="w-16 text-center rounded-xl border border-stone-300 bg-white py-1.5 font-heading font-bold text-base text-amber-950" />
+              <button type="button" onclick="stepHeadcount('sub', 1)" class="w-9 h-9 rounded-xl bg-amber-600 text-white font-bold text-base hover:bg-amber-700 cursor-pointer">+</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-600 bg-stone-50 rounded-xl p-3 border border-stone-200/80 leading-relaxed">
+          ค่าเริ่มต้นอ้างอิง <strong>แจ่มจันทร์ เรสซิเดนซ์ (8 ธ.ค. 2569)</strong>: งานบริษัทฯ 15 คน + ผู้รับเหมาช่วง 23 คน = <strong>38 คน</strong> สามารถเพิ่ม/ลบแถวทีมงานด้านล่างได้ตลอดเวลา
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. DYNAMIC WORK ROWS — (1) ZONE / WORK PROGRESS                       -->
+    <!-- ===================================================================== -->
+    <section class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-card space-y-4 no-print">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-stone-100 pb-3.5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-600">รายการงานที่ 1 (เพิ่มบรรทัดงานได้ตลอด)</span>
+          <h2 class="text-base sm:text-lg font-bold text-pine900">
+            ความคืบหน้างานแยกตามโซน / รายการงาน
+          </h2>
+          <p class="text-xs text-slate-500">
+            พิมพ์ชื่อหมวดงาน โซน % ความคืบหน้า และหมายเหตุ แล้วกด Enter หรือกด "+ เพิ่มบรรทัดงาน" ได้ไม่จำกัด
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onclick="addZoneRow()"
+          class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-pine800 hover:bg-pine900 text-white shadow-sm transition cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
+        >
+          <span>➕</span>
+          <span>+ เพิ่มบรรทัดงาน</span>
+        </button>
+      </div>
+
+      <!-- Quick Add Bar for Zone / Work Progress -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-stone-50 p-3 rounded-2xl border border-stone-200/80">
+        <input
+          id="quick-zone-category"
+          type="text"
+          placeholder="หมวดงานใหม่ เช่น งานวางท่อน้ำดีชั้น 1"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddZoneRow();}"
+          class="sm:col-span-4 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-pine700"
+        />
+        <input
+          id="quick-zone-area"
+          type="text"
+          placeholder="โซน / พื้นที่ (เช่น A1-F1)"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddZoneRow();}"
+          class="sm:col-span-2 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs sm:text-sm text-center text-slate-900 focus:outline-none focus:border-pine700"
+        />
+        <input
+          id="quick-zone-pct"
+          type="number"
+          min="0"
+          max="100"
+          step="0.01"
+          placeholder="% คืบหน้า"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddZoneRow();}"
+          class="sm:col-span-2 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs sm:text-sm text-right text-slate-900 focus:outline-none focus:border-pine700"
+        />
+        <input
+          id="quick-zone-note"
+          type="text"
+          placeholder="หมายเหตุ / จุดเช็ก"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddZoneRow();}"
+          class="sm:col-span-2 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-pine700"
+        />
+        <button
+          type="button"
+          onclick="quickAddZoneRow()"
+          class="sm:col-span-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white transition cursor-pointer"
+        >
+          + เพิ่มบรรทัดงาน
+        </button>
+      </div>
+
+      <div class="overflow-x-auto custom-scroll">
+        <table class="w-full text-left border-collapse min-w-[720px]">
+          <thead>
+            <tr class="bg-stone-100 text-pine900 text-xs font-heading border-y border-stone-200">
+              <th class="py-2.5 px-3 w-12 text-center">#</th>
+              <th class="py-2.5 px-3">หมวดงาน / รายการงาน</th>
+              <th class="py-2.5 px-3 w-32 text-center">โซน / พื้นที่</th>
+              <th class="py-2.5 px-3 w-32 text-right">% ความคืบหน้า</th>
+              <th class="py-2.5 px-3">หมายเหตุ</th>
+              <th class="py-2.5 px-3 w-16 text-center">ลบ</th>
+            </tr>
+          </thead>
+          <tbody id="zone-rows-tbody" class="divide-y divide-stone-100 text-sm">
+            <!-- Populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. DYNAMIC WORK ROWS — (2) COMPANY & SUBCONTRACTOR MANPOWER         -->
+    <!-- ===================================================================== -->
+    <section class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-card space-y-4 no-print">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-stone-100 pb-3.5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-600">รายการงานที่ 2 (เพิ่มบรรทัดงานได้ตลอด)</span>
+          <h2 class="text-base sm:text-lg font-bold text-pine900">
+            กำลังคนงานบริษัทฯ และผู้รับเหมาช่วง
+          </h2>
+          <p class="text-xs text-slate-500">
+            เพิ่มแถวทีมงานบริษัทฯ หรือชุดผู้รับเหมาช่วงได้ไม่จำกัด ระบบรวมยอดกำลังคนให้อัตโนมัติ
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onclick="addManpowerRow()"
+          class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-pine800 hover:bg-pine900 text-white shadow-sm transition cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
+        >
+          <span>➕</span>
+          <span>+ เพิ่มบรรทัดงาน</span>
+        </button>
+      </div>
+
+      <!-- Quick Add Bar for Manpower -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-stone-50 p-3 rounded-2xl border border-stone-200/80">
+        <input
+          id="quick-mp-team"
+          type="text"
+          placeholder="ชื่อทีม / ผู้รับเหมา เช่น ชุดงานระบบไฟฟ้าชั้น 1"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddManpowerRow();}"
+          class="sm:col-span-4 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-pine700"
+        />
+        <select
+          id="quick-mp-type"
+          class="sm:col-span-3 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-pine700"
+        >
+          <option value="งานบริษัทฯ">งานบริษัทฯ</option>
+          <option value="ผู้รับเหมาช่วง" selected>ผู้รับเหมาช่วง</option>
+        </select>
+        <input
+          id="quick-mp-count"
+          type="number"
+          min="0"
+          placeholder="จำนวนคน"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddManpowerRow();}"
+          class="sm:col-span-2 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs sm:text-sm text-center text-slate-900 focus:outline-none focus:border-pine700"
+        />
+        <input
+          id="quick-mp-note"
+          type="text"
+          placeholder="หมายเหตุ"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddManpowerRow();}"
+          class="sm:col-span-1 rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-pine700"
+        />
+        <button
+          type="button"
+          onclick="quickAddManpowerRow()"
+          class="sm:col-span-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white transition cursor-pointer"
+        >
+          + เพิ่มบรรทัดงาน
+        </button>
+      </div>
+
+      <div class="overflow-x-auto custom-scroll">
+        <table class="w-full text-left border-collapse min-w-[680px]">
+          <thead>
+            <tr class="bg-stone-100 text-pine900 text-xs font-heading border-y border-stone-200">
+              <th class="py-2.5 px-3 w-12 text-center">#</th>
+              <th class="py-2.5 px-3">ทีม / ผู้รับเหมา</th>
+              <th class="py-2.5 px-3 w-40">ประเภท</th>
+              <th class="py-2.5 px-3 w-28 text-center">จำนวนคน</th>
+              <th class="py-2.5 px-3">หมายเหตุ</th>
+              <th class="py-2.5 px-3 w-16 text-center">ลบ</th>
+            </tr>
+          </thead>
+          <tbody id="manpower-rows-tbody" class="divide-y divide-stone-100 text-sm">
+            <!-- Populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. DYNAMIC WORK ROWS — (3) NEXT DAY PLAN (9 ธ.ค. 2569)                -->
+    <!-- ===================================================================== -->
+    <section class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-card space-y-4 no-print">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-stone-100 pb-3.5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-600">รายการงานที่ 3 (เพิ่มบรรทัดงานได้ตลอด)</span>
+          <h2 class="text-base sm:text-lg font-bold text-pine900">
+            แผนงานวันถัดไป (Next Day Plan — 9 ธ.ค. 2569)
+          </h2>
+          <p class="text-xs text-slate-500">
+            เพิ่มบรรทัดงานที่จะทำวันพรุ่งนี้ บริเวณ/โซน และจุดที่ต้องเตรียมล่วงหน้าได้ไม่จำกัด
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onclick="addNextDayRow()"
+          class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-pine800 hover:bg-pine900 text-white shadow-sm transition cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
+        >
+          <span>➕</span>
+          <span>+ เพิ่มบรรทัดงาน</span>
+        </button>
+      </div>
+
+      <!-- Quick Add Bar for Next Day Plan -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-stone-50 p-3 rounded-2xl border border-stone-200/80">
+        <input
+          id="quick-next-task"
+          type="text"
+          placeholder="รายการงานพรุ่งนี้ เช่น งานตรวจเช็กจุดต่อท่อก่อนเทส"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddNextDayRow();}"
+          class="sm:col-span-5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-pine700"
+        />
+        <input
+          id="quick-next-area"
+          type="text"
+          placeholder="บริเวณ / โซน"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddNextDayRow();}"
+          class="sm:col-span-3 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-pine700"
+        />
+        <input
+          id="quick-next-note"
+          type="text"
+          placeholder="หมายเหตุ / เตรียมการ"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddNextDayRow();}"
+          class="sm:col-span-2 rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-pine700"
+        />
+        <button
+          type="button"
+          onclick="quickAddNextDayRow()"
+          class="sm:col-span-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white transition cursor-pointer"
+        >
+          + เพิ่มบรรทัดงาน
+        </button>
+      </div>
+
+      <div class="overflow-x-auto custom-scroll">
+        <table class="w-full text-left border-collapse min-w-[680px]">
+          <thead>
+            <tr class="bg-stone-100 text-pine900 text-xs font-heading border-y border-stone-200">
+              <th class="py-2.5 px-3 w-12 text-center">#</th>
+              <th class="py-2.5 px-3">รายการงานที่จะดำเนินการ</th>
+              <th class="py-2.5 px-3 w-44">บริเวณ / โซน</th>
+              <th class="py-2.5 px-3">หมายเหตุ / จุดที่ต้องเตรียม</th>
+              <th class="py-2.5 px-3 w-16 text-center">ลบ</th>
+            </tr>
+          </thead>
+          <tbody id="nextday-rows-tbody" class="divide-y divide-stone-100 text-sm">
+            <!-- Populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 6. NOTES, CHECKLIST & RISK TOGGLES + HUMAN-IN-THE-LOOP SIGN-OFF      -->
+    <!-- ===================================================================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start no-print">
+
+      <!-- Left: Problems & Material Notes with Per-Field Mic (6 cols) -->
+      <div class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-card space-y-4">
+        <div class="border-b border-stone-100 pb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-600">ส่วนที่ 6A</span>
+          <h2 class="text-base sm:text-lg font-bold text-pine900">ปัญหา / อุปสรรค &amp; แผนวัสดุรายสัปดาห์ (15 พ.ย. – 15 ธ.ค. 69)</h2>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="field-problems" class="text-xs sm:text-sm font-bold text-slate-800">ปัญหา / อุปสรรค / ข้อร้องเรียนหน้างาน</label>
+            <button
+              type="button"
+              data-mic-target="field-problems"
+              onclick="toggleFieldVoice('field-problems', this)"
+              class="field-mic-btn px-3 py-1 rounded-xl text-xs font-semibold bg-pine100 hover:bg-pine700 hover:text-white text-pine900 transition cursor-pointer"
+            >
+              🎙️ พูดเติมช่องนี้
+            </button>
+          </div>
+          <textarea
+            id="field-problems"
+            rows="3"
+            oninput="syncAllViews()"
+            class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-xs sm:text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-pine700/30 focus:border-pine700"
+          ></textarea>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="field-material-notes" class="text-xs sm:text-sm font-bold text-slate-800">หมายเหตุวัสดุเข้าโครงการ &amp; แผนความต้องการวัสดุรายสัปดาห์</label>
+            <button
+              type="button"
+              data-mic-target="field-material-notes"
+              onclick="toggleFieldVoice('field-material-notes', this)"
+              class="field-mic-btn px-3 py-1 rounded-xl text-xs font-semibold bg-pine100 hover:bg-pine700 hover:text-white text-pine900 transition cursor-pointer"
+            >
+              🎙️ พูดเติมช่องนี้
+            </button>
+          </div>
+          <textarea
+            id="field-material-notes"
+            rows="3"
+            oninput="syncAllViews()"
+            class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-xs sm:text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-pine700/30 focus:border-pine700"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Right: Checklist & Risk Status Toggles + Human-in-the-Loop Sign-Off (6 cols) -->
+      <div class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-card space-y-4">
+        <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-600">ส่วนที่ 6B</span>
+            <h2 class="text-base sm:text-lg font-bold text-pine900">เช็กลิสต์ตรวจงาน &amp; สถานะจุดเสี่ยง (Human-in-the-Loop)</h2>
+          </div>
+          <span id="checklist-counter" class="px-3 py-1 rounded-full text-xs font-bold bg-amber50 text-amber-900 border border-amber-200">
+            ตรวจแล้ว 0 / 5
+          </span>
+        </div>
+
+        <div id="checklist-toggles-list" class="space-y-2">
+          <!-- Populated by JavaScript -->
+        </div>
+
+        <!-- Human-in-the-Loop Sign-Off -->
+        <div class="pt-3 border-t border-stone-100 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="approver-name" class="block text-xs font-bold text-slate-700 mb-1">ผู้ตรวจสอบ / ลงนามรับรอง</label>
+              <input
+                id="approver-name"
+                type="text"
+                placeholder="เช่น วิศวกรโครงการ / ผู้จัดการโครงการ"
+                oninput="syncAllViews()"
+                class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-pine700"
+              />
+            </div>
+            <div>
+              <label for="approver-remark" class="block text-xs font-bold text-slate-700 mb-1">บันทึกการตรวจทานก่อนส่งต่อ</label>
+              <input
+                id="approver-remark"
+                type="text"
+                placeholder="เช่น ยืนยันยอดคนและเตรียมเทสท่อ 9/12/69"
+                oninput="syncAllViews()"
+                class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-pine700"
+              />
+            </div>
+          </div>
+
+          <button
+            id="approve-signoff-btn"
+            type="button"
+            onclick="toggleApprovalSignOff()"
+            class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer"
+          >
+            ✓ ยืนยันการตรวจทานรายงาน (Human-in-the-Loop Sign-Off)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 7. TABULAR SUMMARY REPORT ("สรุปรายงานแบบตาราง")                     -->
+    <!-- ===================================================================== -->
+    <section class="bg-white rounded-3xl p-5 sm:p-7 border border-stone-200/90 shadow-card print-sheet space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-stone-200 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-600">สรุปรายงานแบบตารางอัตโนมัติ</span>
+          <h2 id="summary-heading" class="text-lg sm:text-xl font-bold text-pine900">
+            สรุปรายงานประจำวัน: แจ่มจันทร์ เรสซิเดนซ์ (8 ธ.ค. 2569)
+          </h2>
+          <p id="summary-subheading" class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            บริษัท อยุธยา สร้างบ้าน จำกัด • อัปเดตตารางตามข้อมูลและบรรทัดงานที่กรอกหรือพูดอัตโนมัติ
+          </p>
+        </div>
+        <div id="signoff-status-pill" class="self-start sm:self-auto px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber50 text-amber-900 border border-amber-200">
+          สถานะ: รอผู้ควบคุมงานยืนยัน
+        </div>
+      </div>
+
+      <!-- Summary Table 1: General & Manpower -->
+      <div class="space-y-2 break-avoid">
+        <h3 class="text-sm font-bold text-pine900">1. ตารางข้อมูลทั่วไป สภาพอากาศ และกำลังคน</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse border border-stone-300 text-xs sm:text-sm">
+            <tbody id="summary-general-tbody">
+              <!-- Populated by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Summary Table 2: Zone Progress -->
+      <div class="space-y-2 break-avoid">
+        <h3 class="text-sm font-bold text-pine900">2. ตารางความคืบหน้างานแยกตามโซน / รายการ</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse border border-stone-300 text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-pine100/80 text-pine900 font-heading">
+                <th class="border border-stone-300 py-2 px-3 w-12 text-center">#</th>
+                <th class="border border-stone-300 py-2 px-3 text-left">หมวดงาน / รายการ</th>
+                <th class="border border-stone-300 py-2 px-3 w-28 text-center">โซน</th>
+                <th class="border border-stone-300 py-2 px-3 w-28 text-right">% คืบหน้า</th>
+                <th class="border border-stone-300 py-2 px-3 text-left">หมายเหตุ / จุดเฝ้าระวัง</th>
+              </tr>
+            </thead>
+            <tbody id="summary-zones-tbody">
+              <!-- Populated by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Summary Table 3: Manpower Rows & Next Day Plan -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 break-avoid">
+        <div class="space-y-2">
+          <h3 class="text-sm font-bold text-pine900">3. ตารางกำลังคน (บริษัทฯ &amp; ผู้รับเหมาช่วง)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse border border-stone-300 text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-stone-100 text-pine900 font-heading">
+                  <th class="border border-stone-300 py-2 px-3 text-left">ทีม / ผู้รับเหมา</th>
+                  <th class="border border-stone-300 py-2 px-3 w-28 text-center">ประเภท</th>
+                  <th class="border border-stone-300 py-2 px-3 w-20 text-center">คน</th>
+                </tr>
+              </thead>
+              <tbody id="summary-manpower-tbody">
+                <!-- Populated by JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-sm font-bold text-pine900">4. ตารางแผนงานวันถัดไป (Next Day Plan)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse border border-stone-300 text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-amber50 text-pine900 font-heading">
+                  <th class="border border-stone-300 py-2 px-3 text-left">รายการงาน</th>
+                  <th class="border border-stone-300 py-2 px-3 w-32 text-center">บริเวณ / โซน</th>
+                  <th class="border border-stone-300 py-2 px-3 text-left">หมายเหตุ</th>
+                </tr>
+              </thead>
+              <tbody id="summary-nextday-tbody">
+                <!-- Populated by JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Table 4: Checklist & Risk Status -->
+      <div class="space-y-2 break-avoid">
+        <h3 class="text-sm font-bold text-pine900">5. ตารางเช็กลิสต์ตรวจงาน &amp; สถานะจุดเสี่ยง</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse border border-stone-300 text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-stone-100 text-pine900 font-heading">
+                <th class="border border-stone-300 py-2 px-3 w-12 text-center">#</th>
+                <th class="border border-stone-300 py-2 px-3 text-left">หัวข้อเช็กลิสต์ / จุดเสี่ยง</th>
+                <th class="border border-stone-300 py-2 px-3 w-28 text-center">ระดับความเสี่ยง</th>
+                <th class="border border-stone-300 py-2 px-3 w-32 text-center">สถานะตรวจทาน</th>
+              </tr>
+            </thead>
+            <tbody id="summary-checklist-tbody">
+              <!-- Populated by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 8. SAVED HISTORY IN LOCALSTORAGE                                      -->
+    <!-- ===================================================================== -->
+    <section class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-card space-y-4 no-print">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-stone-100 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-600">ประวัติการบันทึก (LocalStorage)</span>
+          <h2 class="text-base sm:text-lg font-bold text-pine900">รายการรายงานประจำวันที่บันทึกไว้ในเครื่อง</h2>
+        </div>
+        <span id="history-count-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-stone-100 text-slate-700">
+          บันทึกแล้ว 0 รายการ
+        </span>
+      </div>
+
+      <div id="history-list-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <!-- Populated by JavaScript -->
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-stone-200/80 py-4 mt-8 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>AYB Voice Daily Report — บริษัท อยุธยา สร้างบ้าน จำกัด (AYB Resort House)</span>
+      <span>ข้อมูลตัวอย่าง: แจ่มจันทร์ เรสซิเดนซ์ (8 ธ.ค. 2569) &amp; แผนวัสดุ 15 พ.ย.–15 ธ.ค. 69</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. SAMPLE DATA & STATE (CHAME CHAM RESIDENCE — 8 ธ.ค. 2569)
+    // =========================================================================
+    const HISTORY_STORAGE_KEY = 'ayb_voice_daily_report_history_v1';
+
+    const WEATHER_MAP = {
+      B: 'B — ฟ้าโปร่ง',
+      R: 'R — ฝนตกทำได้บางส่วน',
+      SR: 'SR — ฝนตกทำงานได้',
+      HR: 'HR — ฝนตกหนัก',
+      A: 'A — ทำงานได้',
+      N: 'N — ไม่ทำงาน',
+    };
+
+    const SAMPLE_ZONE_ROWS = [
+      { id: 'z1', category: 'Site Drainage', zone: 'A1-F1', progress: 85.00, note: 'ความคืบหน้าสูงสุด เตรียมต่อเนื่อง/ตรวจเช็ก' },
+      { id: 'z2', category: 'Site Drainage', zone: 'A2-F1', progress: 34.18, note: 'ตามหลังโซน A1-F1 ติดตามคิวงานต่อเนื่อง' },
+      { id: 'z3', category: 'Site Drainage', zone: 'B-F1', progress: 26.55, note: 'ต่ำสุดในหมวด Site Drainage ควรตรวจคอขวดหน้างาน' },
+      { id: 'z4', category: 'Pipe Treatment Floor 1', zone: 'A1-F1', progress: 74.42, note: 'คืบหน้าดี เตรียมตรวจรับแนวท่อ' },
+      { id: 'z5', category: 'Pipe Treatment Floor 1', zone: 'B-F1', progress: 26.05, note: 'ตามหลังโซน A1-F1 เร่งประสานชุดงานระบบ' },
+      { id: 'z6', category: 'Swimming Pool', zone: 'A1', progress: 66.85, note: 'วางระบบท่อสระและงานโครงสร้างสระ' },
+      { id: 'z7', category: 'Swimming Pool', zone: 'B', progress: 57.95, note: 'เข้าแบบผนังสระ วางสลิปท่อ และเดินท่อไฟสระ' },
+      { id: 'z8', category: 'Swimming Pool', zone: 'A2', progress: 47.82, note: 'ดำเนินการต่อเนื่องตามแผนสระว่ายน้ำ' },
+      { id: 'z9', category: 'ซัพพอร์ตแผ่นพื้นชั้น 1', zone: 'A2-F1', progress: 46.67, note: 'มีแผนปรับดินและทำ Support แผ่นพื้นต่อ 9/12/69' },
+      { id: 'z10', category: 'Column A1', zone: 'A1-F1', progress: 24.39, note: 'เตรียมเหล็กเสาชั้น 1 และงานโครงสร้าง' },
+      { id: 'z11', category: 'Column B', zone: 'B-F1', progress: 8.94, note: 'คืบหน้าต่ำสุดในชุดรายงาน ควรตรวจสาเหตุเร่งด่วน' },
+    ];
+
+    const SAMPLE_MANPOWER_ROWS = [
+      { id: 'm1', team: 'โฟร์แมน+เลขาโครงการ', type: 'งานบริษัทฯ', count: 2, note: 'ควบคุมงานและบันทึกหน้างาน' },
+      { id: 'm2', team: 'งานกลบดินท่อระบายน้ำ', type: 'งานบริษัทฯ', count: 5, note: 'กลบดินและปรับพื้นที่แนวท่อ' },
+      { id: 'm3', team: 'งานวางระบบสระว่ายน้ำ', type: 'งานบริษัทฯ', count: 3, note: 'วางสลิปท่อและท่อระบบสระ' },
+      { id: 'm4', team: 'งานเข้าแบบผนังสระว่ายน้ำ', type: 'งานบริษัทฯ', count: 5, note: 'เข้าแบบผนังสระและท่อไฟสระ' },
+      { id: 'm5', team: 'ชุดโครงสร้าง (ข.จันลา)', type: 'ผู้รับเหมาช่วง', count: 11, note: 'นอนแคมป์ 15 • เตรียมเหล็กเสาและซัพพอร์ต' },
+      { id: 'm6', team: 'ชุดโครงสร้าง (ช.ชง)', type: 'ผู้รับเหมาช่วง', count: 5, note: 'นอนแคมป์ 8 • งานโครงสร้างหน้างาน' },
+      { id: 'm7', team: 'ชุดโครงสร้าง ช.วาริน', type: 'ผู้รับเหมาช่วง', count: 4, note: 'งานโครงสร้างและค้ำยัน' },
+      { id: 'm8', team: 'ช่างงานระบบ', type: 'ผู้รับเหมาช่วง', count: 3, note: 'งานท่อระบายน้ำและงานระบบ' },
+    ];
+
+    const SAMPLE_NEXTDAY_ROWS = [
+      { id: 'n1', task: 'งานเตรียมเหล็กเสาชั้น 1', area: 'โซน A1-F1 / B-F1', note: 'ผูกเหล็กและเตรียมคิวงานโครงสร้าง' },
+      { id: 'n2', task: 'งานขุดดินและวางท่อระบายน้ำเสีย', area: 'แนวท่อระบายน้ำเสีย', note: 'เช็กระดับสโลปและร่องขุดหลังฝนบ่าย' },
+      { id: 'n3', task: 'งานวางซัพพอร์ตแผ่นพื้นชั้น 1', area: 'ตามผังมาร์กพื้นที่', note: 'ปรับดินและทำ Support แผ่นพื้น' },
+      { id: 'n4', task: 'งานเข้าแบบผนังสระว่ายน้ำ', area: 'พื้นที่สระว่ายน้ำ', note: 'ตรวจแนวดิ่งและค้ำยันแบบ' },
+      { id: 'n5', task: 'งานเทสท่อระบายน้ำ', area: 'แนวท่อระบายน้ำ', note: 'ตรวจเช็กจุดต่อและเช็กลิสต์ก่อนเทสท่อ' },
+    ];
+
+    const SAMPLE_CHECKLIST_ITEMS = [
+      { id: 'chk1', label: 'ตรวจเช็กความพร้อมจุดต่อ/แนวท่อก่อน "งานเทสท่อระบายน้ำ" วันที่ 9/12/2569', risk: 'สูง', checked: false },
+      { id: 'chk2', label: 'ติดตามโซนที่คืบหน้าต่ำ (Column B 8.94%, Site Drainage/Pipe B-F1 ~26%)', risk: 'สูง', checked: false },
+      { id: 'chk3', label: 'ตรวจความชื้น/น้ำขังจากฝนบ่าย R (13.20–14.00) ก่อนปรับดินและทำ Support พื้น', risk: 'กลาง', checked: false },
+      { id: 'chk4', label: 'เทียบยอดวัสดุเข้าโครงการกับแผนความต้องการวัสดุรายสัปดาห์ (15 พ.ย. – 15 ธ.ค. 69)', risk: 'กลาง', checked: false },
+      { id: 'chk5', label: 'ยืนยันกำลังคนรวม 38 คน (บริษัทฯ 15 / ผรม.ช่วง 23) และแก้หัวตาราง/ช่อง #VALUE!', risk: 'ต่ำ', checked: false },
+    ];
+
+    function createDefaultState() {
+      return {
+        project: 'แจ่มจันทร์ เรสซิเดนซ์ (Chame Cham Residence)',
+        date: '8 ธ.ค. 2569 (08/12/2569)',
+        reporter: 'โฟร์แมน / ผู้ควบคุมงานโครงการแจ่มจันทร์',
+        workHours: 'ปกติ 7.30-12.00, 13.00-17.30 | ฝนตกบ่าย R 13.20-14.00',
+        weather: 'R',
+        companyCount: 15,
+        subCount: 23,
+        zones: SAMPLE_ZONE_ROWS.map((r) => ({ ...r })),
+        manpower: SAMPLE_MANPOWER_ROWS.map((r) => ({ ...r })),
+        nextDay: SAMPLE_NEXTDAY_ROWS.map((r) => ({ ...r })),
+        checklist: SAMPLE_CHECKLIST_ITEMS.map((r) => ({ ...r })),
+        problems: 'มีฝนตกช่วงบ่าย R (13.20–14.00) ควรตรวจความชื้น/น้ำขังในร่องท่อและโซนปรับดินทำ Support แผ่นพื้น • ตรวจทานตารางปัญหา/ข้อร้องเรียนที่ยังเว้นว่างหรือแสดง #VALUE!',
+        materialNotes: 'อ้างอิงแผนความต้องการวัสดุรายสัปดาห์ (15 พ.ย. – 15 ธ.ค. 69): เตรียมความพร้อมท่อ/ข้อต่อสำหรับคิวเทสท่อระบายน้ำ 9/12/69, ไม้แบบ/ซัพพอร์ตแผ่นพื้นชั้น 1 และอัปเดตยอดวัสดุเข้าโครงการให้ตรงวันที่ 8 ธ.ค. 69',
+        approverName: '',
+        approverNote: '',
+        signedOff: false,
+      };
+    }
+
+    let appState = createDefaultState();
+
+    // =========================================================================
+    // 2. SAFE BANNER & ESCAPE HELPERS
+    // =========================================================================
+    let bannerTimer = null;
+
+    function showBanner(message, icon = '✅', isError = false) {
+      try {
+        const banner = document.getElementById('status-banner');
+        const box = document.getElementById('status-banner-box');
+        const iconEl = document.getElementById('status-banner-icon');
+        const textEl = document.getElementById('status-banner-text');
+        if (!banner || !box || !iconEl || !textEl) return;
+
+        iconEl.textContent = icon;
+        textEl.textContent = message;
+
+        box.className = isError
+          ? 'rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 border bg-rose-700 text-white border-rose-800 shadow-sm'
+          : 'rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 border bg-pine900 text-white border-pine800 shadow-sm';
+
+        banner.classList.remove('hidden');
+        if (bannerTimer) clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => {
+          banner.classList.add('hidden');
+        }, 4200);
+      } catch (_) {
+        // Ignore banner errors safely
+      }
+    }
+
+    function hideBanner() {
+      const banner = document.getElementById('status-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function uid(prefix) {
+      return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    // =========================================================================
+    // 3. SPEECH-TO-TEXT (th-TH) & SMART PARSING
+    // =========================================================================
+    let recognitionInstance = null;
+    let activeMicTarget = null; // null = main transcript box, string = input/textarea id
+    let activeMicButton = null;
+    let isListening = false;
+
+    function getSpeechRecognitionCtor() {
+      if (typeof window === 'undefined') return null;
+      return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    }
+
+    function resetMicVisualState() {
+      isListening = false;
+      activeMicTarget = null;
+
+      const mainBtn = document.getElementById('main-mic-btn');
+      const mainIcon = document.getElementById('main-mic-icon');
+      const mainLabel = document.getElementById('main-mic-label');
+      const statusText = document.getElementById('voice-status-text');
+
+      if (mainBtn) mainBtn.classList.remove('mic-active');
+      if (mainIcon) mainIcon.textContent = '🎤';
+      if (mainLabel) mainLabel.textContent = 'เริ่มพูดรายงาน';
+      if (statusText) {
+        statusText.textContent = 'สถานะไมโครโฟน: พร้อมรับคำสั่งเสียงภาษาไทย (th-TH)';
+      }
+
+      document.querySelectorAll('.field-mic-btn').forEach((btn) => {
+        btn.classList.remove('mic-active');
+      });
+      activeMicButton = null;
+    }
+
+    function stopVoiceRecognition() {
+      try {
+        if (recognitionInstance && isListening) {
+          recognitionInstance.stop();
+        }
+      } catch (_) {
+        // Safe stop
+      }
+      resetMicVisualState();
+    }
+
+    function startVoiceRecognition(targetId, buttonEl) {
+      try {
+        const SpeechCtor = getSpeechRecognitionCtor();
+        if (!SpeechCtor) {
+          showBanner(
+            'เบราว์เซอร์นี้ยังไม่รองรับ SpeechRecognition โดยตรง — สามารถใช้ปุ่ม "จำลองเสียงพูด" หรือพิมพ์/กรอกฟอร์มได้ทันทีครับ',
+            '🎙️',
+            false
+          );
+          return;
+        }
+
+        if (isListening) {
+          stopVoiceRecognition();
+          return;
+        }
+
+        const rec = new SpeechCtor();
+        rec.lang = 'th-TH';
+        rec.interimResults = true;
+        rec.continuous = false;
+        rec.maxAlternatives = 1;
+
+        activeMicTarget = targetId || null;
+        activeMicButton = buttonEl || null;
+        isListening = true;
+
+        const mainBtn = document.getElementById('main-mic-btn');
+        const mainIcon = document.getElementById('main-mic-icon');
+        const mainLabel = document.getElementById('main-mic-label');
+        const statusText = document.getElementById('voice-status-text');
+
+        if (!activeMicTarget && mainBtn && mainIcon && mainLabel) {
+          mainBtn.classList.add('mic-active');
+          mainIcon.textContent = '🔴';
+          mainLabel.textContent = 'กำลังฟัง... แตะเพื่อหยุด';
+        } else if (activeMicButton) {
+          activeMicButton.classList.add('mic-active');
+        }
+
+        if (statusText) {
+          statusText.textContent = activeMicTarget
+            ? `กำลังฟังเสียงภาษาไทย (th-TH) สำหรับช่องกรอก...`
+            : 'กำลังฟังรายงานหน้างานภาษาไทย (th-TH)... พูดได้เลยครับ';
+        }
+
+        let finalTranscript = '';
+
+        rec.onresult = (event) => {
+          try {
+            let interim = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const res = event.results[i];
+              if (res.isFinal) {
+                finalTranscript += res[0].transcript + ' ';
+              } else {
+                interim += res[0].transcript;
+              }
+            }
+            const combined = (finalTranscript + interim).trim();
+
+            if (activeMicTarget) {
+              const targetEl = document.getElementById(activeMicTarget);
+              if (targetEl) {
+                targetEl.value = combined;
+                syncAllViews();
+              }
+            } else {
+              const box = document.getElementById('voice-transcript-box');
+              if (box) box.value = combined;
+            }
+          } catch (err) {
+            showBanner('เกิดข้อผิดพลาดระหว่างประมวลผลเสียงพูด', '⚠️', true);
+          }
+        };
+
+        rec.onerror = (event) => {
+          const code = event?.error || 'unknown';
+          resetMicVisualState();
+          if (code === 'not-allowed' || code === 'service-not-allowed') {
+            showBanner('ไม่ได้รับอนุญาตให้ใช้ไมโครโฟน กรุณาเปิดสิทธิ์ไมค์ในเบราว์เซอร์ หรือกด "จำลองเสียงพูด"', '🎤', true);
+          } else if (code === 'no-speech') {
+            showBanner('ยังไม่ได้ยินเสียงพูด ลองกดปุ่มไมค์และพูดใหม่อีกครั้งครับ', '🎙️', false);
+          } else {
+            showBanner(`ตรวจพบปัญหาไมโครโฟน (${code}) — สามารถกรอกหรือกดจำลองเสียงพูดได้ตามปกติ`, '⚠️', false);
+          }
+        };
+
+        rec.onend = () => {
+          const completedText = (document.getElementById('voice-transcript-box')?.value || finalTranscript || '').trim();
+          const wasMain = !activeMicTarget;
+          resetMicVisualState();
+          if (wasMain && completedText) {
+            parseTranscriptIntoForm(false);
+          }
+        };
+
+        recognitionInstance = rec;
+        rec.start();
+      } catch (_) {
+        resetMicVisualState();
+        showBanner('ไม่สามารถเปิดไมโครโฟนได้ในขณะนี้ สามารถกรอกข้อมูลหรือกด "จำลองเสียงพูด" ได้ครับ', '⚠️', true);
+      }
+    }
+
+    function toggleMainVoiceRecognition() {
+      startVoiceRecognition(null, document.getElementById('main-mic-btn'));
+    }
+
+    function toggleFieldVoice(targetId, btnEl) {
+      startVoiceRecognition(targetId, btnEl);
+    }
+
+    function clearTranscript() {
+      const box = document.getElementById('voice-transcript-box');
+      if (box) box.value = '';
+      showBanner('ล้างข้อความเสียงเรียบร้อยแล้ว', '🧹');
+    }
+
+    function runSimulatedVoiceDemo() {
+      const sampleSpoken =
+        'โครงการแจ่มจันทร์ เรสซิเดนซ์ วันที่ 8 ธันวาคม 2569 สภาพอากาศฝนตกช่วงบ่าย R เวลา 13.20-14.00 กำลังคนงานบริษัท 15 คน ผู้รับเหมาช่วง 23 คน รวม 38 คน งานวันนี้เตรียมเหล็กเสาชั้น 1 ขุดดินวางท่อระบายน้ำเสีย วางซัพพอร์ตแผ่นพื้นชั้น 1 และเข้าแบบผนังสระว่ายน้ำ ปัญหาคือมีฝนช่วงบ่ายต้องเช็กความชื้นในร่องท่อ แผนพรุ่งนี้ 9 ธันวาคม 2569 ทำเข้าแบบผนังสระว่ายน้ำ ปรับดินทำ Support แผ่นพื้น และเทสท่อระบายน้ำ';
+      const box = document.getElementById('voice-transcript-box');
+      if (box) box.value = sampleSpoken;
+      parseTranscriptIntoForm(true);
+    }
+
+    function parseTranscriptIntoForm(showNotify = true) {
+      try {
+        const box = document.getElementById('voice-transcript-box');
+        const raw = (box?.value || '').trim();
+        if (!raw) {
+          showBanner('ยังไม่มีข้อความเสียงให้แยกข้อมูล ลองพูดหรือกด "จำลองเสียงพูด" ก่อนครับ', '🎙️', false);
+          return;
+        }
+
+        // Weather detection
+        if (/ฝนตกหนัก|HR/i.test(raw)) {
+          setWeather('HR', false);
+        } else if (/ฝนตกทำได้บางส่วน|ฝนตกช่วงบ่าย|ฝนช่วงบ่าย|\bR\b/i.test(raw)) {
+          setWeather('R', false);
+        } else if (/\bSR\b/i.test(raw)) {
+          setWeather('SR', false);
+        } else if (/ฟ้าโปร่ง|\bB\b/i.test(raw)) {
+          setWeather('B', false);
+        } else if (/ไม่ทำงาน|\bN\b/i.test(raw)) {
+          setWeather('N', false);
+        }
+
+        // Date detection
+        const dateMatch = raw.match(/วันที่\s*([^\s,]+(?:\s+[^\s,]+){0,2})/);
+        if (dateMatch && dateMatch[1]) {
+          appState.date = dateMatch[1].trim();
+          document.getElementById('field-date').value = appState.date;
+        }
+
+        // Manpower detection
+        const compMatch = raw.match(/(?:งานบริษัท|บริษัท)[^\d]{0,10}(\d+)\s*คน/);
+        const subMatch = raw.match(/(?:ผู้รับเหมาช่วง|ผู้รับเหมา)[^\d]{0,10}(\d+)\s*คน/);
+        if (compMatch) {
+          appState.companyCount = Math.max(0, parseInt(compMatch[1], 10));
+          document.getElementById('count-company').value = String(appState.companyCount);
+        }
+        if (subMatch) {
+          appState.subCount = Math.max(0, parseInt(subMatch[1], 10));
+          document.getElementById('count-sub').value = String(appState.subCount);
+        }
+
+        // Problem clause
+        const probMatch = raw.match(/(?:ปัญหา|อุปสรรค)[^\u0E00-\u0E7F]{0,6}(.+?)(?=(?:แผนพรุ่งนี้|วันพรุ่งนี้|พรุ่งนี้|$))/);
+        if (probMatch && probMatch[1].trim()) {
+          appState.problems = probMatch[1].trim();
+          document.getElementById('field-problems').value = appState.problems;
+        }
+
+        // Next day plan rows from voice
+        const nextMatch = raw.match(/(?:แผนพรุ่งนี้|วันพรุ่งนี้|พรุ่งนี้)\s*(.+)$/);
+        if (nextMatch && nextMatch[1].trim()) {
+          const items = nextMatch[1]
+            .replace(/^\d+\s*(?:ธันวาคม|ธ\.ค\.?)\s*\d*\s*/i, '')
+            .split(/(?:,|และ|แล้วก็)/)
+            .map((s) => s.trim())
+            .filter((s) => s.length >= 3);
+
+          items.forEach((taskText) => {
+            const exists = appState.nextDay.some(
+              (r) => r.task.toLowerCase().includes(taskText.toLowerCase()) || taskText.toLowerCase().includes(r.task.toLowerCase())
+            );
+            if (!exists) {
+              appState.nextDay.push({
+                id: uid('n'),
+                task: taskText,
+                area: 'ตามแผนหน้างาน',
+                note: 'เพิ่มจากเสียงพูด',
+              });
+            }
+          });
+          renderNextDayRows();
+        }
+
+        // Today work items from voice -> add as zone/work rows if new
+        const todayMatch = raw.match(/(?:งานวันนี้|วันนี้)[^\u0E00-\u0E7F]{0,6}(.+?)(?=(?:ปัญหา|อุปสรรค|แผนพรุ่งนี้|วันพรุ่งนี้|พรุ่งนี้|$))/);
+        if (todayMatch && todayMatch[1].trim()) {
+          const workChunks = todayMatch[1]
+            .split(/(?:,|และ|แล้วก็)/)
+            .map((s) => s.trim())
+            .filter((s) => s.length >= 4 && !/คน|อากาศ|ฝน/.test(s));
+
+          workChunks.forEach((chunk) => {
+            const exists = appState.zones.some(
+              (z) => z.category.toLowerCase().includes(chunk.toLowerCase()) || chunk.toLowerCase().includes(z.category.toLowerCase())
+            );
+            if (!exists) {
+              appState.zones.push({
+                id: uid('z'),
+                category: chunk,
+                zone: 'หน้างานวันนี้',
+                progress: 50,
+                note: 'เพิ่มจากเสียงพูดรายงานวันนี้',
+              });
+            }
+          });
+          renderZoneRows();
+        }
+
+        syncAllViews();
+        if (showNotify) {
+          showBanner('แยกข้อความเสียงลงฟอร์มและเพิ่มบรรทัดงานเรียบร้อยแล้ว', '⚡');
+        }
+      } catch (_) {
+        showBanner('ไม่สามารถแยกข้อความเสียงบางส่วนได้ กรุณาตรวจสอบข้อความในช่องกรอกครับ', '⚠️', true);
+      }
+    }
+
+    // =========================================================================
+    // 4. WEATHER, MANPOWER & DYNAMIC WORK ROW HANDLERS
+    // =========================================================================
+    function setWeather(code, notify = false) {
+      const validCode = WEATHER_MAP[code] ? code : 'R';
+      appState.weather = validCode;
+
+      document.querySelectorAll('.weather-pill').forEach((btn) => {
+        const isSelected = btn.getAttribute('data-weather') === validCode;
+        btn.className = isSelected
+          ? 'weather-pill px-3.5 py-2 rounded-xl text-xs font-bold border border-pine800 bg-pine800 text-amber-200 shadow-sm transition cursor-pointer'
+          : 'weather-pill px-3.5 py-2 rounded-xl text-xs font-bold border border-stone-300 bg-stone-50 text-slate-700 hover:bg-stone-100 transition cursor-pointer';
+      });
+
+      const lbl = document.getElementById('weather-selected-label');
+      if (lbl) lbl.textContent = WEATHER_MAP[validCode];
+
+      syncAllViews();
+      if (notify) {
+        showBanner(`เลือกสภาพอากาศ: ${WEATHER_MAP[validCode]}`, '🌦️');
+      }
+    }
+
+    function stepHeadcount(kind, delta) {
+      if (kind === 'company') {
+        appState.companyCount = Math.max(0, Number(appState.companyCount || 0) + delta);
+        document.getElementById('count-company').value = String(appState.companyCount);
+      } else {
+        appState.subCount = Math.max(0, Number(appState.subCount || 0) + delta);
+        document.getElementById('count-sub').value = String(appState.subCount);
+      }
+      updateManpowerTotalBadge();
+      syncAllViews();
+    }
+
+    function recalcTotalsFromInputs() {
+      const compVal = Math.max(0, parseInt(document.getElementById('count-company')?.value || '0', 10) || 0);
+      const subVal = Math.max(0, parseInt(document.getElementById('count-sub')?.value || '0', 10) || 0);
+      appState.companyCount = compVal;
+      appState.subCount = subVal;
+      updateManpowerTotalBadge();
+      syncAllViews();
+    }
+
+    function updateManpowerTotalBadge() {
+      const total = Number(appState.companyCount || 0) + Number(appState.subCount || 0);
+      const disp = document.getElementById('total-manpower-display');
+      if (disp) disp.textContent = String(total);
+    }
+
+    // --- (1) Zone / Work Progress Rows ---
+    function renderZoneRows() {
+      const tbody = document.getElementById('zone-rows-tbody');
+      if (!tbody) return;
+
+      tbody.innerHTML = appState.zones
+        .map(
+          (row, idx) => `
+          <tr class="hover:bg-stone-50/90 transition">
+            <td class="py-2 px-3 text-center text-xs font-bold text-slate-500">${idx + 1}</td>
+            <td class="py-2 px-3">
+              <input
+                type="text"
+                value="${escapeHtml(row.category)}"
+                onchange="updateZoneRow(${idx}, 'category', this.value)"
+                class="w-full rounded-lg border border-stone-200 px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-900 bg-white focus:border-pine700 focus:outline-none"
+              />
+            </td>
+            <td class="py-2 px-3">
+              <input
+                type="text"
+                value="${escapeHtml(row.zone)}"
+                onchange="updateZoneRow(${idx}, 'zone', this.value)"
+                class="w-full rounded-lg border border-stone-200 px-2.5 py-1.5 text-xs sm:text-sm text-center font-medium text-slate-800 bg-white focus:border-pine700 focus:outline-none"
+              />
+            </td>
+            <td class="py-2 px-3">
+              <input
+                type="number"
+                min="0"
+                max="100"
+                step="0.01"
+                value="${Number(row.progress || 0)}"
+                onchange="updateZoneRow(${idx}, 'progress', Math.min(100, Math.max(0, parseFloat(this.value || '0') || 0)))"
+                class="w-full rounded-lg border border-stone-200 px-2.5 py-1.5 text-xs sm:text-sm text-right font-bold text-pine900 bg-white focus:border-pine700 focus:outline-none"
+              />
+            </td>
+            <td class="py-2 px-3">
+              <input
+                type="text"
+                value="${escapeHtml(row.note || '')}"
+                onchange="updateZoneRow(${idx}, 'note', this.value)"
+                class="w-full rounded-lg border border-stone-200 px-2.5 py-1.5 text-xs sm:text-sm text-slate-700 bg-white focus:border-pine700 focus:outline-none"
+              />
+            </td>
+            <td class="py-2 px-3 text-center">
+              <button
+                type="button"
+                onclick="deleteZoneRow(${idx})"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer"
+              >ลบ</button>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    function updateZoneRow(idx, field, value) {
+      if (!appState.zones[idx]) return;
+      appState.zones[idx][field] = value;
+      syncAllViews();
+    }
+
+    function addZoneRow(customRow = null) {
+      appState.zones.push(
+        customRow || {
+          id: uid('z'),
+          category: 'รายการงานใหม่',
+          zone: 'A1-F1',
+          progress: 0,
+          note: 'เพิ่มบรรทัดงานใหม่',
+        }
+      );
+      renderZoneRows();
+      syncAllViews();
+      showBanner('เพิ่มบรรทัดงานในตารางความคืบหน้าเรียบร้อยแล้ว', '➕');
+    }
+
+    function quickAddZoneRow() {
+      const catEl = document.getElementById('quick-zone-category');
+      const areaEl = document.getElementById('quick-zone-area');
+      const pctEl = document.getElementById('quick-zone-pct');
+      const noteEl = document.getElementById('quick-zone-note');
+
+      const category = (catEl?.value || '').trim();
+      if (!category) {
+        showBanner('กรุณากรอกชื่อหมวดงานก่อนเพิ่มบรรทัดงานครับ', '⚠️', false);
+        catEl?.focus();
+        return;
+      }
+
+      const pct = Math.min(100, Math.max(0, parseFloat(pctEl?.value || '0') || 0));
+      appState.zones.push({
+        id: uid('z'),
+        category,
+        zone: (areaEl?.value || '').trim() || 'หน้างาน',
+        progress: pct,
+        note: (noteEl?.value || '').trim() || 'เพิ่มบรรทัดงานใหม่',
+      });
+
+      if (catEl) {
+        catEl.value = '';
+        catEl.focus();
+      }
+      if (areaEl) areaEl.value = '';
+      if (pctEl) pctEl.value = '';
+      if (noteEl) noteEl.value = '';
+
+      renderZoneRows();
+      syncAllViews();
+      showBanner(`เพิ่มบรรทัดงาน "${category}" เรียบร้อยแล้ว`, '➕');
+    }
+
+    function deleteZoneRow(idx) {
+      appState.zones.splice(idx, 1);
+      renderZoneRows();
+      syncAllViews();
+    }
+
+    // --- (2) Manpower Rows ---
+    function renderManpowerRows() {
+      const tbody = document.getElementById('manpower-rows-tbody');
+      if (!tbody) return;
+
+      tbody.innerHTML = appState.manpower
+        .map(
+          (row, idx) => `
+          <tr class="hover:bg-stone-50/90 transition">
+            <td class="py-2 px-3 text-center text-xs font-bold text-slate-500">${idx + 1}</td>
+            <td class="py-2 px-3">
+              <input
+                type="text"
+                value="${escapeHtml(row.team)}"
+                onchange="updateManpowerRow(${idx}, 'team', this.value)"
+                class="w-full rounded-lg border border-stone-200 px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-900 bg-white focus:border-pine700 focus:outline-none"
+              />
+            </td>
+            <td class="py-2 px-3">
+              <select
+                onchange="updateManpowerRow(${idx}, 'type', this.value)"
+                class="w-full rounded-lg border border-stone-200 px-2 py-1.5 text-xs sm:text-sm font-medium text-slate-800 bg-white focus:border-pine700 focus:outline-none"
+              >
+                <option value="งานบริษัทฯ" ${row.type === 'งานบริษัทฯ' ? 'selected' : ''}>งานบริษัทฯ</option>
+                <option value="ผู้รับเหมาช่วง" ${row.type === 'ผู้รับเหมาช่วง' ? 'selected' : ''}>ผู้รับเหมาช่วง</option>
+              </select>
+            </td>
+            <td class="py-2 px-3">
+              <input
+                type="number"
+                min="0"
+                value="${Number(row.count || 0)}"
+                onchange="updateManpowerRow(${idx}, 'count', Math.max(0, parseInt(this.value || '0', 10) || 0))"
+                class="w-full rounded-lg border border-stone-200 px-2.5 py-1.5 text-xs sm:text-sm text-center font-bold text-pine900 bg-white focus:border-pine700 focus:outline-none"
+              />
+            </td>
+            <td class="py-2 px-3">
+              <input
+                type="text"
+                value="${escapeHtml(row.note || '')}"
+                onchange="updateManpowerRow(${idx}, 'note', this.value)"
+                class="w-full rounded-lg border border-stone-200 px-2.5 py-1.5 text-xs sm:text-sm text-slate-700 bg-white focus:border-pine700 focus:outline-none"
+              />
+            </td>
+            <td class="py-2 px-3 text-center">
+              <button
+                type="button"
+                onclick="deleteManpowerRow(${idx})"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer"
+              >ลบ</button>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    function updateManpowerRow(idx, field, value) {
+      if (!appState.manpower[idx]) return;
+      appState.manpower[idx][field] = value;
+      recomputeTotalsFromRows();
+      syncAllViews();
+    }
+
+    function recomputeTotalsFromRows() {
+      const comp = appState.manpower
+        .filter((r) => r.type === 'งานบริษัทฯ')
+        .reduce((acc, r) => acc + Math.max(0, Number(r.count || 0)), 0);
+      const sub = appState.manpower
+        .filter((r) => r.type !== 'งานบริษัทฯ')
+        .reduce((acc, r) => acc + Math.max(0, Number(r.count || 0)), 0);
+      appState.companyCount = comp;
+      appState.subCount = sub;
+      const cEl = document.getElementById('count-company');
+      const sEl = document.getElementById('count-sub');
+      if (cEl) cEl.value = String(comp);
+      if (sEl) sEl.value = String(sub);
+      updateManpowerTotalBadge();
+    }
+
+    function addManpowerRow() {
+      appState.manpower.push({
+        id: uid('m'),
+        team: 'ชุดงานเพิ่มเติม',
+        type: 'ผู้รับเหมาช่วง',
+        count: 1,
+        note: 'เพิ่มบรรทัดกำลังคนใหม่',
+      });
+      recomputeTotalsFromRows();
+      renderManpowerRows();
+      syncAllViews();
+      showBanner('เพิ่มบรรทัดกำลังคนเรียบร้อยแล้ว', '➕');
+    }
+
+    function quickAddManpowerRow() {
+      const teamEl = document.getElementById('quick-mp-team');
+      const typeEl = document.getElementById('quick-mp-type');
+      const countEl = document.getElementById('quick-mp-count');
+      const noteEl = document.getElementById('quick-mp-note');
+
+      const team = (teamEl?.value || '').trim();
+      if (!team) {
+        showBanner('กรุณากรอกชื่อทีมหรือผู้รับเหมาก่อนเพิ่มบรรทัดครับ', '⚠️', false);
+        teamEl?.focus();
+        return;
+      }
+
+      appState.manpower.push({
+        id: uid('m'),
+        team,
+        type: typeEl?.value || 'ผู้รับเหมาช่วง',
+        count: Math.max(0, parseInt(countEl?.value || '1', 10) || 0),
+        note: (noteEl?.value || '').trim() || 'เพิ่มบรรทัดกำลังคนใหม่',
+      });
+
+      if (teamEl) {
+        teamEl.value = '';
+        teamEl.focus();
+      }
+      if (countEl) countEl.value = '';
+      if (noteEl) noteEl.value = '';
+
+      recomputeTotalsFromRows();
+      renderManpowerRows();
+      syncAllViews();
+      showBanner(`เพิ่มทีม "${team}" เรียบร้อยแล้ว`, '➕');
+    }
+
+    function deleteManpowerRow(idx) {
+      appState.manpower.splice(idx, 1);
+      recomputeTotalsFromRows();
+      renderManpowerRows();
+      syncAllViews();
+    }
+
+    // --- (3) Next Day Plan Rows ---
+    function renderNextDayRows() {
+      const tbody = document.getElementById('nextday-rows-tbody');
+      if (!tbody) return;
+
+      tbody.innerHTML = appState.nextDay
+        .map(
+          (row, idx) => `
+          <tr class="hover:bg-stone-50/90 transition">
+            <td class="py-2 px-3 text-center text-xs font-bold text-slate-500">${idx + 1}</td>
+            <td class="py-2 px-3">
+              <input
+                type="text"
+                value="${escapeHtml(row.task)}"
+                onchange="updateNextDayRow(${idx}, 'task', this.value)"
+                class="w-full rounded-lg border border-stone-200 px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-900 bg-white focus:border-pine700 focus:outline-none"
+              />
+            </td>
+            <td class="py-2 px-3">
+              <input
+                type="text"
+                value="${escapeHtml(row.area || '')}"
+                onchange="updateNextDayRow(${idx}, 'area', this.value)"
+                class="w-full rounded-lg border border-stone-200 px-2.5 py-1.5 text-xs sm:text-sm text-slate-800 bg-white focus:border-pine700 focus:outline-none"
+              />
+            </td>
+            <td class="py-2 px-3">
+              <input
+                type="text"
+                value="${escapeHtml(row.note || '')}"
+                onchange="updateNextDayRow(${idx}, 'note', this.value)"
+                class="w-full rounded-lg border border-stone-200 px-2.5 py-1.5 text-xs sm:text-sm text-slate-700 bg-white focus:border-pine700 focus:outline-none"
+              />
+            </td>
+            <td class="py-2 px-3 text-center">
+              <button
+                type="button"
+                onclick="deleteNextDayRow(${idx})"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer"
+              >ลบ</button>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    function updateNextDayRow(idx, field, value) {
+      if (!appState.nextDay[idx]) return;
+      appState.nextDay[idx][field] = value;
+      syncAllViews();
+    }
+
+    function addNextDayRow() {
+      appState.nextDay.push({
+        id: uid('n'),
+        task: 'รายการงานวันถัดไปเพิ่มเติม',
+        area: 'โซนหน้างาน',
+        note: 'เพิ่มบรรทัดแผนงานพรุ่งนี้',
+      });
+      renderNextDayRows();
+      syncAllViews();
+      showBanner('เพิ่มบรรทัดแผนงานวันถัดไปเรียบร้อยแล้ว', '➕');
+    }
+
+    function quickAddNextDayRow() {
+      const taskEl = document.getElementById('quick-next-task');
+      const areaEl = document.getElementById('quick-next-area');
+      const noteEl = document.getElementById('quick-next-note');
+
+      const task = (taskEl?.value || '').trim();
+      if (!task) {
+        showBanner('กรุณากรอกรายการงานวันถัดไปก่อนเพิ่มบรรทัดครับ', '⚠️', false);
+        taskEl?.focus();
+        return;
+      }
+
+      appState.nextDay.push({
+        id: uid('n'),
+        task,
+        area: (areaEl?.value || '').trim() || 'พื้นที่โครงการ',
+        note: (noteEl?.value || '').trim() || 'เพิ่มจากแผนงานพรุ่งนี้',
+      });
+
+      if (taskEl) {
+        taskEl.value = '';
+        taskEl.focus();
+      }
+      if (areaEl) areaEl.value = '';
+      if (noteEl) noteEl.value = '';
+
+      renderNextDayRows();
+      syncAllViews();
+      showBanner(`เพิ่มแผนงานพรุ่งนี้ "${task}" เรียบร้อยแล้ว`, '➕');
+    }
+
+    function deleteNextDayRow(idx) {
+      appState.nextDay.splice(idx, 1);
+      renderNextDayRows();
+      syncAllViews();
+    }
+
+    // =========================================================================
+    // 5. CHECKLIST TOGGLES & HUMAN-IN-THE-LOOP SIGN-OFF
+    // =========================================================================
+    function renderChecklistToggles() {
+      const container = document.getElementById('checklist-toggles-list');
+      const counter = document.getElementById('checklist-counter');
+      if (!container) return;
+
+      const riskBadge = {
+        สูง: 'bg-rose-100 text-rose-800 border-rose-200',
+        กลาง: 'bg-amber-100 text-amber-900 border-amber-200',
+        ต่ำ: 'bg-sky-100 text-sky-800 border-sky-200',
+      };
+
+      const doneCount = appState.checklist.filter((c) => c.checked).length;
+      if (counter) counter.textContent = `ตรวจแล้ว ${doneCount} / ${appState.checklist.length}`;
+
+      container.innerHTML = appState.checklist
+        .map(
+          (item, idx) => `
+          <label class="flex items-start justify-between gap-3 p-3 rounded-2xl border ${
+            item.checked ? 'bg-emerald-50/60 border-emerald-200' : 'bg-stone-50/70 border-stone-200/80 hover:bg-stone-100/70'
+          } transition cursor-pointer">
+            <div class="flex items-start gap-2.5">
+              <input
+                type="checkbox"
+                ${item.checked ? 'checked' : ''}
+                onchange="toggleChecklistItem(${idx})"
+                class="mt-1 h-4 w-4 rounded border-stone-300 text-emerald-600 focus:ring-emerald-600 cursor-pointer shrink-0"
+              />
+              <span class="text-xs sm:text-sm ${item.checked ? 'line-through text-slate-500' : 'text-slate-800 font-medium'}">
+                ${escapeHtml(item.label)}
+              </span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border shrink-0 ${riskBadge[item.risk] || riskBadge['กลาง']}">
+              ${escapeHtml(item.risk)}
+            </span>
+          </label>
+        `
+        )
+        .join('');
+    }
+
+    function toggleChecklistItem(idx) {
+      if (!appState.checklist[idx]) return;
+      appState.checklist[idx].checked = !appState.checklist[idx].checked;
+      renderChecklistToggles();
+      syncAllViews();
+    }
+
+    function toggleApprovalSignOff() {
+      appState.signedOff = !appState.signedOff;
+      updateSignOffButtonAndPill();
+      syncAllViews();
+      showBanner(
+        appState.signedOff
+          ? 'ยืนยันการตรวจทานรายงาน (Human-in-the-Loop Sign-Off) เรียบร้อยแล้ว'
+          : 'ยกเลิกการยืนยันตรวจทานชั่วคราว สามารถแก้ไขและยืนยันใหม่ได้',
+        appState.signedOff ? '✓' : '📝'
+      );
+    }
+
+    function updateSignOffButtonAndPill() {
+      const btn = document.getElementById('approve-signoff-btn');
+      const pill = document.getElementById('signoff-status-pill');
+      const approver = (document.getElementById('approver-name')?.value || '').trim();
+
+      if (btn) {
+        btn.textContent = appState.signedOff
+          ? '✓ ยืนยันการตรวจทานแล้ว (แตะเพื่อปลดล็อกแก้ไข)'
+          : '✓ ยืนยันการตรวจทานรายงาน (Human-in-the-Loop Sign-Off)';
+        btn.className = appState.signedOff
+          ? 'w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-pine900 hover:bg-pine800 text-amber-300 shadow-sm transition cursor-pointer'
+          : 'w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer';
+      }
+
+      if (pill) {
+        if (appState.signedOff) {
+          pill.textContent = approver ? `ยืนยันตรวจทานแล้ว โดย ${approver}` : 'สถานะ: ยืนยันตรวจทานแล้ว';
+          pill.className = 'self-start sm:self-auto px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300';
+        } else {
+          pill.textContent = 'สถานะ: รอผู้ควบคุมงานยืนยัน';
+          pill.className = 'self-start sm:self-auto px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber50 text-amber-900 border border-amber-200';
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. TABULAR SUMMARY REPORT RENDERER ("สรุปรายงานแบบตาราง")
+    // =========================================================================
+    function syncAllViews() {
+      try {
+        appState.project = document.getElementById('field-project')?.value ?? appState.project;
+        appState.date = document.getElementById('field-date')?.value ?? appState.date;
+        appState.reporter = document.getElementById('field-reporter')?.value ?? appState.reporter;
+        appState.workHours = document.getElementById('field-work-hours')?.value ?? appState.workHours;
+        appState.problems = document.getElementById('field-problems')?.value ?? appState.problems;
+        appState.materialNotes = document.getElementById('field-material-notes')?.value ?? appState.materialNotes;
+        appState.approverName = document.getElementById('approver-name')?.value ?? appState.approverName;
+        appState.approverNote = document.getElementById('approver-remark')?.value ?? appState.approverNote;
+
+        updateSignOffButtonAndPill();
+
+        const heading = document.getElementById('summary-heading');
+        if (heading) {
+          heading.textContent = `สรุปรายงานประจำวัน: ${appState.project} (${appState.date})`;
+        }
+
+        const totalPeople = Number(appState.companyCount || 0) + Number(appState.subCount || 0);
+
+        // Table 1: General Info
+        const genBody = document.getElementById('summary-general-tbody');
+        if (genBody) {
+          genBody.innerHTML = `
+            <tr>
+              <th class="border border-stone-300 bg-stone-100 text-pine900 py-2 px-3 w-40 text-left">โครงการ</th>
+              <td class="border border-stone-300 py-2 px-3 font-semibold text-slate-900">${escapeHtml(appState.project)}</td>
+              <th class="border border-stone-300 bg-stone-100 text-pine900 py-2 px-3 w-36 text-left">วันที่รายงาน</th>
+              <td class="border border-stone-300 py-2 px-3 font-semibold text-slate-900">${escapeHtml(appState.date)}</td>
+            </tr>
+            <tr>
+              <th class="border border-stone-300 bg-stone-100 text-pine900 py-2 px-3 text-left">ผู้รายงาน</th>
+              <td class="border border-stone-300 py-2 px-3 text-slate-800">${escapeHtml(appState.reporter)}</td>
+              <th class="border border-stone-300 bg-stone-100 text-pine900 py-2 px-3 text-left">สภาพอากาศ</th>
+              <td class="border border-stone-300 py-2 px-3 font-semibold text-pine900">${escapeHtml(WEATHER_MAP[appState.weather] || appState.weather)}</td>
+            </tr>
+            <tr>
+              <th class="border border-stone-300 bg-stone-100 text-pine900 py-2 px-3 text-left">เวลาทำงาน</th>
+              <td class="border border-stone-300 py-2 px-3 text-slate-800">${escapeHtml(appState.workHours)}</td>
+              <th class="border border-stone-300 bg-stone-100 text-pine900 py-2 px-3 text-left">กำลังคนรวม</th>
+              <td class="border border-stone-300 py-2 px-3 font-bold text-pine900">${totalPeople} คน (บริษัทฯ ${Number(appState.companyCount || 0)} / ผรม.ช่วง ${Number(appState.subCount || 0)})</td>
+            </tr>
+            <tr>
+              <th class="border border-stone-300 bg-stone-100 text-pine900 py-2 px-3 text-left">ปัญหา / อุปสรรค</th>
+              <td colspan="3" class="border border-stone-300 py-2 px-3 text-slate-800">${escapeHtml(appState.problems || '-')}</td>
+            </tr>
+            <tr>
+              <th class="border border-stone-300 bg-stone-100 text-pine900 py-2 px-3 text-left">หมายเหตุวัสดุ / แผน</th>
+              <td colspan="3" class="border border-stone-300 py-2 px-3 text-slate-800">${escapeHtml(appState.materialNotes || '-')}</td>
+            </tr>
+            ${
+              appState.approverName || appState.approverNote
+                ? `<tr>
+                    <th class="border border-stone-300 bg-emerald-50 text-emerald-950 py-2 px-3 text-left">บันทึกผู้ตรวจทาน</th>
+                    <td colspan="3" class="border border-stone-300 py-2 px-3 text-emerald-950">
+                      ${escapeHtml(appState.approverName ? `ผู้ตรวจ: ${appState.approverName}` : '')}
+                      ${appState.approverName && appState.approverNote ? ' • ' : ''}
+                      ${escapeHtml(appState.approverNote || '')}
+                    </td>
+                  </tr>`
+                : ''
+            }
+          `;
+        }
+
+        // Table 2: Zone Progress
+        const zoneBody = document.getElementById('summary-zones-tbody');
+        if (zoneBody) {
+          zoneBody.innerHTML = appState.zones.length
+            ? appState.zones
+                .map((z, idx) => {
+                  const pct = Number(z.progress || 0);
+                  const lowClass = pct < 30 ? 'bg-rose-50/70' : '';
+                  const barColor = pct >= 65 ? 'bg-emerald-600' : pct >= 30 ? 'bg-amber-500' : 'bg-rose-600';
+                  return `
+                    <tr class="${lowClass}">
+                      <td class="border border-stone-300 py-2 px-3 text-center text-slate-600">${idx + 1}</td>
+                      <td class="border border-stone-300 py-2 px-3 font-semibold text-slate-900">${escapeHtml(z.category)}</td>
+                      <td class="border border-stone-300 py-2 px-3 text-center text-slate-800">${escapeHtml(z.zone)}</td>
+                      <td class="border border-stone-300 py-2 px-3 text-right">
+                        <div class="font-bold text-slate-900">${pct.toFixed(2)}%</div>
+                        <div class="w-full h-1.5 rounded-full bg-stone-200 mt-1 overflow-hidden">
+                          <div class="h-full ${barColor}" style="width: ${Math.min(100, Math.max(0, pct))}%;"></div>
+                        </div>
+                      </td>
+                      <td class="border border-stone-300 py-2 px-3 text-slate-700">${escapeHtml(z.note || '-')}</td>
+                    </tr>
+                  `;
+                })
+                .join('')
+            : '<tr><td colspan="5" class="border border-stone-300 py-3 px-3 text-center text-slate-500">ยังไม่มีรายการงานแยกตามโซน</td></tr>';
+        }
+
+        // Table 3: Manpower Rows
+        const mpBody = document.getElementById('summary-manpower-tbody');
+        if (mpBody) {
+          const rowsHtml = appState.manpower
+            .map(
+              (m) => `
+              <tr>
+                <td class="border border-stone-300 py-2 px-3 font-medium text-slate-900">${escapeHtml(m.team)}</td>
+                <td class="border border-stone-300 py-2 px-3 text-center text-xs font-semibold text-slate-700">${escapeHtml(m.type)}</td>
+                <td class="border border-stone-300 py-2 px-3 text-center font-bold text-pine900">${Number(m.count || 0)}</td>
+              </tr>
+            `
+            )
+            .join('');
+          mpBody.innerHTML =
+            rowsHtml +
+            `<tr class="bg-pine100/70 font-bold text-pine900">
+              <td colspan="2" class="border border-stone-300 py-2 px-3 text-right">ยอดกำลังคนรวมทั้งหมด</td>
+              <td class="border border-stone-300 py-2 px-3 text-center">${totalPeople}</td>
+            </tr>`;
+        }
+
+        // Table 4: Next Day Plan Rows
+        const ndBody = document.getElementById('summary-nextday-tbody');
+        if (ndBody) {
+          ndBody.innerHTML = appState.nextDay.length
+            ? appState.nextDay
+                .map(
+                  (n) => `
+                  <tr>
+                    <td class="border border-stone-300 py-2 px-3 font-semibold text-slate-900">${escapeHtml(n.task)}</td>
+                    <td class="border border-stone-300 py-2 px-3 text-center text-slate-800">${escapeHtml(n.area || '-')}</td>
+                    <td class="border border-stone-300 py-2 px-3 text-slate-700">${escapeHtml(n.note || '-')}</td>
+                  </tr>
+                `
+                )
+                .join('')
+            : '<tr><td colspan="3" class="border border-stone-300 py-3 px-3 text-center text-slate-500">ยังไม่มีแผนงานวันถัดไป</td></tr>';
+        }
+
+        // Table 5: Checklist & Risk Status
+        const chkBody = document.getElementById('summary-checklist-tbody');
+        if (chkBody) {
+          chkBody.innerHTML = appState.checklist
+            .map(
+              (c, idx) => `
+              <tr>
+                <td class="border border-stone-300 py-2 px-3 text-center text-slate-600">${idx + 1}</td>
+                <td class="border border-stone-300 py-2 px-3 text-slate-900">${escapeHtml(c.label)}</td>
+                <td class="border border-stone-300 py-2 px-3 text-center font-bold text-slate-800">${escapeHtml(c.risk)}</td>
+                <td class="border border-stone-300 py-2 px-3 text-center font-semibold ${c.checked ? 'text-emerald-700 bg-emerald-50' : 'text-amber-800 bg-amber-50'}">
+                  ${c.checked ? '✓ ตรวจแล้ว' : 'รอตรวจทาน'}
+                </td>
+              </tr>
+            `
+            )
+            .join('');
+        }
+      } catch (_) {
+        showBanner('เกิดข้อผิดพลาดระหว่างอัปเดตตารางสรุป', '⚠️', true);
+      }
+    }
+
+    // =========================================================================
+    // 7. COPY LINE SUMMARY, CSV EXPORT, PRINT/PDF & LOCALSTORAGE HISTORY
+    // =========================================================================
+    function copyTextSafe(text, successMessage) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showBanner(successMessage, '📋');
+      } catch (_) {
+        showBanner('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาเลือกข้อความเพื่อคัดลอกด้วยตนเอง', '⚠️', true);
+      }
+    }
+
+    function copyLineSummary() {
+      try {
+        syncAllViews();
+        const totalPeople = Number(appState.companyCount || 0) + Number(appState.subCount || 0);
+        const zoneLines = appState.zones
+          .map((z) => `• ${z.category} [${z.zone}]: ${Number(z.progress || 0).toFixed(2)}%${z.note ? ` (${z.note})` : ''}`)
+          .join('\n');
+        const nextLines = appState.nextDay
+          .map((n, i) => `${i + 1}. ${n.task}${n.area ? ` [${n.area}]` : ''}`)
+          .join('\n');
+
+        const lineText = [
+          `📋 รายงานประจำวัน: ${appState.project}`,
+          `📅 วันที่: ${appState.date} | 🌦️ อากาศ: ${WEATHER_MAP[appState.weather] || appState.weather}`,
+          `👷 กำลังคนรวม: ${totalPeople} คน (บริษัทฯ ${appState.companyCount} / ผรม.ช่วง ${appState.subCount})`,
+          ``,
+          `📊 ความคืบหน้างานแยกโซน:`,
+          zoneLines || '-',
+          ``,
+          `⚠️ ปัญหา/ข้อควรระวัง: ${appState.problems || '-'}`,
+          `📦 หมายเหตุวัสดุ: ${appState.materialNotes || '-'}`,
+          ``,
+          `➡️ แผนงานวันถัดไป:`,
+          nextLines || '-',
+        ].join('\n');
+
+        copyTextSafe(lineText, 'คัดลอกสรุปรายงานสำหรับส่ง LINE เรียบร้อยแล้ว');
+      } catch (_) {
+        showBanner('ไม่สามารถสร้างข้อความสรุปสำหรับ LINE ได้', '⚠️', true);
+      }
+    }
+
+    function exportCsvReport() {
+      try {
+        syncAllViews();
+        const rows = [
+          ['หมวด', 'รายการ / หมวดงาน', 'โซน / ประเภท', 'ค่า / % / จำนวน', 'หมายเหตุ'],
+          ['ข้อมูลทั่วไป', 'โครงการ', appState.project, appState.date, WEATHER_MAP[appState.weather] || appState.weather],
+          ['กำลังคนรวม', 'รวมทั้งหมด', 'คน', Number(appState.companyCount || 0) + Number(appState.subCount || 0), `บริษัทฯ ${appState.companyCount} / ผรม.ช่วง ${appState.subCount}`],
+          ...appState.zones.map((z) => ['ความคืบหน้าโซน', z.category, z.zone, `${Number(z.progress || 0).toFixed(2)}%`, z.note || '']),
+          ...appState.manpower.map((m) => ['กำลังคนรายทีม', m.team, m.type, `${Number(m.count || 0)} คน`, m.note || '']),
+          ...appState.nextDay.map((n) => ['แผนงานวันถัดไป', n.task, n.area || '', 'Next Day', n.note || '']),
+        ];
+
+        const csvContent =
+          '\uFEFF' +
+          rows
+            .map((r) =>
+              r
+                .map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`)
+                .join(',')
+            )
+            .join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `AYB_Daily_Report_${(appState.date || '8-12-2569').replace(/[^\u0E00-\u0E7Fa-zA-Z0-9_-]+/g, '_')}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showBanner('ส่งออกไฟล์ CSV (รองรับภาษาไทยใน Excel) เรียบร้อยแล้ว', '📥');
+      } catch (_) {
+        showBanner('ไม่สามารถส่งออกไฟล์ CSV ได้ในเบราว์เซอร์นี้', '⚠️', true);
+      }
+    }
+
+    function printDailyReport() {
+      try {
+        syncAllViews();
+        window.print();
+      } catch (_) {
+        showBanner('ไม่สามารถเปิดหน้าต่างพิมพ์ได้ กรุณากด Ctrl+P หรือ Cmd+P', '🖨️', false);
+      }
+    }
+
+    function readHistoryStorage() {
+      try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function writeHistoryStorage(list) {
+      try {
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list));
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function saveReportToHistory() {
+      try {
+        syncAllViews();
+        const history = readHistoryStorage();
+        const snapshot = {
+          savedId: uid('rep'),
+          savedAt: new Date().toLocaleString('th-TH'),
+          data: JSON.parse(JSON.stringify(appState)),
+        };
+        history.unshift(snapshot);
+        const trimmed = history.slice(0, 15);
+        const ok = writeHistoryStorage(trimmed);
+        renderHistoryList();
+        if (ok) {
+          showBanner(`บันทึกรายงาน "${appState.project}" (${appState.date}) ลงในเครื่องเรียบร้อยแล้ว`, '💾');
+        } else {
+          showBanner('พื้นที่จัดเก็บ LocalStorage เต็มหรือไม่พร้อมใช้งาน แต่ข้อมูลบนหน้าจอยังอยู่ครบครับ', '⚠️', false);
+        }
+      } catch (_) {
+        showBanner('ไม่สามารถบันทึกรายงานลงประวัติได้', '⚠️', true);
+      }
+    }
+
+    function loadHistoryItem(savedId) {
+      try {
+        const history = readHistoryStorage();
+        const found = history.find((item) => item.savedId === savedId);
+        if (!found || !found.data) return;
+
+        appState = {
+          ...createDefaultState(),
+          ...found.data,
+          zones: Array.isArray(found.data.zones) ? found.data.zones : [],
+          manpower: Array.isArray(found.data.manpower) ? found.data.manpower : [],
+          nextDay: Array.isArray(found.data.nextDay) ? found.data.nextDay : [],
+          checklist: Array.isArray(found.data.checklist) ? found.data.checklist : [],
+        };
+
+        applyStateToFormInputs();
+        showBanner(`โหลดรายงานที่บันทึกไว้ (${found.savedAt}) กลับมาแก้ไขแล้ว`, '📂');
+      } catch (_) {
+        showBanner('ไม่สามารถโหลดรายการที่บันทึกไว้ได้', '⚠️', true);
+      }
+    }
+
+    function deleteHistoryItem(savedId) {
+      try {
+        const history = readHistoryStorage().filter((item) => item.savedId !== savedId);
+        writeHistoryStorage(history);
+        renderHistoryList();
+        showBanner('ลบรายการออกจากประวัติที่บันทึกแล้ว', '🗑️');
+      } catch (_) {
+        showBanner('ไม่สามารถลบรายการประวัติได้', '⚠️', true);
+      }
+    }
+
+    function renderHistoryList() {
+      try {
+        const container = document.getElementById('history-list-container');
+        const badge = document.getElementById('history-count-badge');
+        const history = readHistoryStorage();
+
+        if (badge) badge.textContent = `บันทึกแล้ว ${history.length} รายการ`;
+        if (!container) return;
+
+        if (history.length === 0) {
+          container.innerHTML = `
+            <div class="col-span-full rounded-2xl border border-dashed border-stone-300 bg-stone-50/70 p-6 text-center text-xs sm:text-sm text-slate-500">
+              ยังไม่มีรายงานที่บันทึกไว้ กดปุ่ม <strong>"บันทึกรายงาน"</strong> ด้านบนเพื่อเก็บประวัติไว้เรียกดูหรือแก้ไขย้อนหลังได้ทันที
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = history
+          .map((item) => {
+            const d = item.data || {};
+            const total = Number(d.companyCount || 0) + Number(d.subCount || 0);
+            return `
+              <div class="rounded-2xl border border-stone-200 bg-stone-50/60 p-4 flex flex-col justify-between space-y-3">
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-pine900">${escapeHtml(d.date || '-')}</span>
+                    <span class="text-[11px] text-slate-500">${escapeHtml(item.savedAt || '')}</span>
+                  </div>
+                  <div class="text-sm font-bold text-slate-900">${escapeHtml(d.project || 'โครงการ')}</div>
+                  <div class="text-xs text-slate-600">
+                    กำลังคน ${total} คน • ${Array.isArray(d.zones) ? d.zones.length : 0} รายการโซน • ${Array.isArray(d.nextDay) ? d.nextDay.length : 0} แผนพรุ่งนี้
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-stone-200/80">
+                  <button
+                    type="button"
+                    onclick="loadHistoryItem('${escapeHtml(item.savedId)}')"
+                    class="flex-1 py-1.5 px-3 rounded-xl text-xs font-bold bg-pine800 hover:bg-pine900 text-white cursor-pointer"
+                  >
+                    เปิด / แก้ไข
+                  </button>
+                  <button
+                    type="button"
+                    onclick="deleteHistoryItem('${escapeHtml(item.savedId)}')"
+                    class="py-1.5 px-3 rounded-xl text-xs font-semibold bg-white hover:bg-rose-50 text-rose-700 border border-stone-300 cursor-pointer"
+                  >
+                    ลบ
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      } catch (_) {
+        // Safe history render
+      }
+    }
+
+    // =========================================================================
+    // 8. INITIALIZATION & RESET
+    // =========================================================================
+    function applyStateToFormInputs() {
+      document.getElementById('field-project').value = appState.project;
+      document.getElementById('field-date').value = appState.date;
+      document.getElementById('field-reporter').value = appState.reporter;
+      document.getElementById('field-work-hours').value = appState.workHours;
+      document.getElementById('count-company').value = String(appState.companyCount);
+      document.getElementById('count-sub').value = String(appState.subCount);
+      document.getElementById('field-problems').value = appState.problems;
+      document.getElementById('field-material-notes').value = appState.materialNotes;
+      document.getElementById('approver-name').value = appState.approverName || '';
+      document.getElementById('approver-remark').value = appState.approverNote || '';
+
+      setWeather(appState.weather || 'R', false);
+      updateManpowerTotalBadge();
+      renderZoneRows();
+      renderManpowerRows();
+      renderNextDayRows();
+      renderChecklistToggles();
+      syncAllViews();
+    }
+
+    function resetSampleData() {
+      stopVoiceRecognition();
+      appState = createDefaultState();
+      const box = document.getElementById('voice-transcript-box');
+      if (box) box.value = '';
+      applyStateToFormInputs();
+      showBanner('รีเซ็ตข้อมูลกลับเป็นชุดตัวอย่าง แจ่มจันทร์ เรสซิเดนซ์ (8 ธ.ค. 2569) เรียบร้อยแล้ว', '🔄');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        applyStateToFormInputs();
+        renderHistoryList();
+      } catch (_) {
+        showBanner('หน้าเว็บพร้อมใช้งาน — สามารถเริ่มกรอกข้อมูลหรือกดจำลองเสียงพูดได้ทันทีครับ', '✅', false);
+      }
+    });
+  </script>
+</body>
+</html>
