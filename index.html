@@ -667,33 +667,33 @@
     .fm42-table {
       width: 100%;
       table-layout: fixed;
-      border-collapse: collapse;
-      margin-bottom: 7px;
-      font-size: 10.5px;
-    }
+    /* Generous fixed column widths so Thai work descriptions never get squeezed while keeping all trailing columns intact */
+    col.cw-seq     { width: 3.2%; }
+    col.cw-task    { width: 28.5%; }
+    col.cw-qty     { width: 4.5%; }
+    col.cw-unit    { width: 4.2%; }
+    col.cw-act     { width: 4.2%; }
+    col.cw-pct     { width: 1.85%; } /* 10 cols x 1.85% = 18.5% */
+    col.cw-cum     { width: 4.5%; }
+    col.cw-workers { width: 5.5%; }
+    col.cw-wunit   { width: 3.7%; }
+    col.cw-tool    { width: 9.5%; }
+    col.cw-tqty    { width: 4.2%; }
+    col.cw-remark  { width: 9.5%; }
 
-    .fm42-table th,
-    .fm42-table td {
-      border: 1px solid #1e293b;
-      padding: 4px 5px;
-      line-height: 1.25;
-      word-break: break-word;
-      overflow-wrap: break-word;
-    }
-
-    .fm42-table th {
-      background: #e2e8f0;
-      color: #0f172a;
-      text-align: center;
-      font-weight: 700;
-    }
-
-    /* Generous fixed column widths so Thai work descriptions never get squeezed */
-    col.col-seq    { width: 5%; }
-    col.col-task   { width: 42%; }
-    col.col-zone   { width: 14%; }
-    col.col-pct    { width: 2.8%; } /* 10 cols x 2.8% = 28% */
-    col.col-remark { width: 11%; }
+    col.sw-seq     { width: 3.2%; }
+    col.sw-task    { width: 28.5%; }
+    col.sw-qty     { width: 4.3%; }
+    col.sw-unit    { width: 4.0%; }
+    col.sw-act     { width: 4.0%; }
+    col.sw-pct     { width: 1.8%; } /* 10 cols x 1.8% = 18.0% */
+    col.sw-cum     { width: 4.3%; }
+    col.sw-workers { width: 5.2%; }
+    col.sw-wunit   { width: 3.5%; }
+    col.sw-remark  { width: 8.8%; }
+    col.sw-mat     { width: 8.8%; }
+    col.sw-mqty    { width: 3.7%; }
+    col.sw-munit   { width: 3.7%; }
 
     col.plan-seq    { width: 6%; }
     col.plan-task   { width: 48%; }
@@ -702,8 +702,8 @@
 
     .pct-cell {
       text-align: center;
-      padding: 2px 1px !important;
-      font-size: 9px;
+      padding: 2px 0 !important;
+      font-size: 8px;
       cursor: pointer;
       user-select: none;
     }
@@ -1144,12 +1144,12 @@
       .fm42-table {
         width: 100% !important;
         table-layout: fixed !important;
-        font-size: 9px !important;
+        font-size: 8.2px !important;
         margin-bottom: 5px !important;
       }
       .fm42-table th,
       .fm42-table td {
-        padding: 2.5px 4px !important;
+        padding: 2px 2.5px !important;
       }
       .pct-filled,
       .fm42-legend-box,
@@ -1393,9 +1393,13 @@
 
         <div class="quick-bar">
           <input id="q-cw-task" type="text" placeholder="รายการงานบริษัทฯ" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddCompanyWork();}" />
-          <input id="q-cw-zone" type="text" placeholder="โซน / หลัง (เช่น หลัง A1)" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddCompanyWork();}" />
-          <input id="q-cw-pct" type="number" min="0" max="100" step="10" placeholder="ความคืบหน้า % (10-100)" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddCompanyWork();}" />
-          <input id="q-cw-note" type="text" placeholder="หมายเหตุ / เครื่องมือ" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddCompanyWork();}" />
+          <input id="q-cw-qty" type="text" placeholder="ปริมาณ" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddCompanyWork();}" />
+          <input id="q-cw-unit" type="text" placeholder="หน่วย" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddCompanyWork();}" />
+          <input id="q-cw-act" type="number" min="0" max="100" step="5" placeholder="ACT %" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddCompanyWork();}" />
+          <input id="q-cw-pct" type="number" min="0" max="100" step="10" placeholder="สะสม % (10-100)" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddCompanyWork();}" />
+          <input id="q-cw-workers" type="number" min="0" placeholder="ผู้ปฏิบัติงาน" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddCompanyWork();}" />
+          <input id="q-cw-tool" type="text" placeholder="เครื่องมือ" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddCompanyWork();}" />
+          <input id="q-cw-note" type="text" placeholder="หมายเหตุ" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddCompanyWork();}" />
           <button type="button" class="btn btn-gold btn-sm" onclick="quickAddCompanyWork()">+ เพิ่มด่วน</button>
         </div>
 
@@ -1403,13 +1407,19 @@
           <table>
             <thead>
               <tr>
-                <th style="width:52px; text-align:center;">ลำดับ</th>
-                <th style="min-width:260px;">รายการงานบริษัทฯ</th>
-                <th style="width:150px;">โซน / หลัง</th>
-                <th style="width:110px; text-align:center;">ความคืบหน้า %</th>
-                <th style="min-width:180px;">หมายเหตุ</th>
-                <th style="width:76px; text-align:center;">แนบรูป</th>
-                <th style="width:58px; text-align:center;">ลบ</th>
+                <th style="width:46px; text-align:center;">ลำดับ</th>
+                <th style="min-width:230px;">งานบริษัทฯ</th>
+                <th style="width:72px;">ปริมาณ</th>
+                <th style="width:66px;">หน่วย</th>
+                <th style="width:68px; text-align:center;">ACT %</th>
+                <th style="width:76px; text-align:center;">สะสม %</th>
+                <th style="width:74px; text-align:center;">ผู้ปฏิบัติงาน</th>
+                <th style="width:64px; text-align:center;">จำนวน</th>
+                <th style="min-width:130px;">เครื่องมือ</th>
+                <th style="width:66px;">จำนวน</th>
+                <th style="min-width:140px;">หมายเหตุ</th>
+                <th style="width:68px; text-align:center;">แนบรูป</th>
+                <th style="width:52px; text-align:center;">ลบ</th>
               </tr>
             </thead>
             <tbody id="company-work-tbody"></tbody>
@@ -1422,16 +1432,20 @@
         <div class="section-head">
           <div>
             <span class="section-kicker">ตารางที่ 2 • งานผู้รับเหมาช่วง</span>
-            <h3 class="section-title">รายการงานผู้รับเหมาช่วง โซน/หลัง ความคืบหน้า (10%–100%) และหมายเหตุ</h3>
+            <h3 class="section-title">รายการงานผู้รับเหมาช่วง ปริมาณ หน่วย ACT สะสม (10%–100%) ผู้ปฏิบัติงาน และวัสดุนำเข้าโครงการ</h3>
           </div>
           <button type="button" class="btn btn-navy btn-sm" onclick="addSubWorkRow()">+ เพิ่มแถวผู้รับเหมาช่วง</button>
         </div>
 
         <div class="quick-bar">
           <input id="q-sw-task" type="text" placeholder="รายการงานผู้รับเหมาช่วง" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddSubWork();}" />
-          <input id="q-sw-zone" type="text" placeholder="โซน / หลัง (เช่น หลัง B)" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddSubWork();}" />
-          <input id="q-sw-pct" type="number" min="0" max="100" step="10" placeholder="ความคืบหน้า % (10-100)" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddSubWork();}" />
-          <input id="q-sw-note" type="text" placeholder="หมายเหตุ / จำนวนช่าง" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddSubWork();}" />
+          <input id="q-sw-qty" type="text" placeholder="ปริมาณ" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddSubWork();}" />
+          <input id="q-sw-unit" type="text" placeholder="หน่วย" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddSubWork();}" />
+          <input id="q-sw-act" type="number" min="0" max="100" step="5" placeholder="ACT %" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddSubWork();}" />
+          <input id="q-sw-pct" type="number" min="0" max="100" step="10" placeholder="สะสม % (10-100)" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddSubWork();}" />
+          <input id="q-sw-workers" type="number" min="0" placeholder="ผู้ปฏิบัติงาน" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddSubWork();}" />
+          <input id="q-sw-note" type="text" placeholder="หมายเหตุ" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddSubWork();}" />
+          <input id="q-sw-mat" type="text" placeholder="วัสดุนำเข้าโครงการ" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddSubWork();}" />
           <button type="button" class="btn btn-gold btn-sm" onclick="quickAddSubWork()">+ เพิ่มด่วน</button>
         </div>
 
@@ -1439,13 +1453,20 @@
           <table>
             <thead>
               <tr>
-                <th style="width:52px; text-align:center;">ลำดับ</th>
-                <th style="min-width:260px;">รายการงานผู้รับเหมาช่วง</th>
-                <th style="width:150px;">โซน / หลัง</th>
-                <th style="width:110px; text-align:center;">ความคืบหน้า %</th>
-                <th style="min-width:180px;">หมายเหตุ</th>
-                <th style="width:76px; text-align:center;">แนบรูป</th>
-                <th style="width:58px; text-align:center;">ลบ</th>
+                <th style="width:46px; text-align:center;">ลำดับ</th>
+                <th style="min-width:230px;">งานผู้รับเหมาช่วง</th>
+                <th style="width:72px;">ปริมาณ</th>
+                <th style="width:66px;">หน่วย</th>
+                <th style="width:68px; text-align:center;">ACT %</th>
+                <th style="width:76px; text-align:center;">สะสม %</th>
+                <th style="width:74px; text-align:center;">ผู้ปฏิบัติงาน</th>
+                <th style="width:64px; text-align:center;">จำนวน</th>
+                <th style="min-width:130px;">หมายเหตุ</th>
+                <th style="min-width:130px;">วัสดุนำเข้าโครงการ</th>
+                <th style="width:66px;">จำนวน</th>
+                <th style="width:66px;">หน่วย</th>
+                <th style="width:68px; text-align:center;">แนบรูป</th>
+                <th style="width:52px; text-align:center;">ลบ</th>
               </tr>
             </thead>
             <tbody id="sub-work-tbody"></tbody>
@@ -2438,16 +2459,16 @@
             staffSub: 23,
             equipment: 'รถแม็คโครเล็ก 1 คัน, เครื่องเชื่อมท่อ HDPE/PVC, กล้องระดับ, แบบเหล็กและค้ำยัน',
             companyWorks: [
-              { id: 'cw-1', task: 'งานโฟร์แมนและประสานงานควบคุมคุณภาพหน้างานประจำวัน', zone: 'ทุกโซน (A1/A2/B)', pct: 50, note: 'กำกับแผนงาน 38 คน' },
-              { id: 'cw-2', task: 'งานกลบดินท่อระบายน้ำและปรับระดับแนวร่องท่อ', zone: 'โซน A1-F1 / A2-F1', pct: 80, note: 'รถแม็คโครเล็ก • เตรียมเทสท่อ 9 ธ.ค.' },
-              { id: 'cw-3', task: 'งานวางระบบท่อน้ำวนและสลิปท่อไฟใต้น้ำสระว่ายน้ำ', zone: 'สระว่ายน้ำ A1/A2/B', pct: 70, note: 'เครื่องเชื่อมท่อ' },
-              { id: 'cw-4', task: 'งานเข้าแบบเหล็กและค้ำยันผนังสระว่ายน้ำ', zone: 'สระว่ายน้ำ โซน B', pct: 60, note: 'แบบเหล็ก/ค้ำยัน' },
+              { id: 'cw-1', task: 'งานโฟร์แมนและประสานงานควบคุมคุณภาพหน้างานประจำวัน', qty: '', unit: '', act: 5, pct: 50, workers: 2, workerUnit: 'คน', tool: '-', toolQty: '', note: 'กำกับแผนงานประจำวัน' },
+              { id: 'cw-2', task: 'งานกลบดินท่อระบายน้ำโซน A1-F1 / A2-F1', qty: '', unit: '', act: 10, pct: 80, workers: 5, workerUnit: 'คน', tool: 'รถแม็คโครเล็ก', toolQty: '1 คัน', note: 'เตรียมเทสท่อระบายน้ำ 9 ธ.ค. 69' },
+              { id: 'cw-3', task: 'งานวางระบบท่อน้ำวนสระว่ายน้ำโซน A1 / A2 / B', qty: '', unit: '', act: 8, pct: 70, workers: 3, workerUnit: 'คน', tool: 'เครื่องเชื่อมท่อ', toolQty: '1 เครื่อง', note: 'วางสลิปท่อไฟใต้น้ำสระ' },
+              { id: 'cw-4', task: 'งานเข้าแบบผนังสระว่ายน้ำโซน B', qty: '', unit: '', act: 10, pct: 60, workers: 5, workerUnit: 'คน', tool: 'แบบเหล็ก/ค้ำยัน', toolQty: '', note: 'เข้าแบบผนังสระต่อเนื่อง' },
             ],
             subWorks: [
-              { id: 'sw-1', task: 'ชุดโครงสร้าง (ข.จันลา) — เตรียมเหล็กเสริมเสาชั้น 1 และผูกปลอก', zone: 'หลัง A1 / หลัง B', pct: 30, note: '11 คน • เร่งรัดงานเสาชั้น 1' },
-              { id: 'sw-2', task: 'ชุดโครงสร้าง (ช.ชง) — ตั้งค้ำยันและซัพพอร์ตแผ่นพื้นชั้น 1', zone: 'หลัง A2 (A2-F1)', pct: 50, note: '5 คน • ตามผังมาร์กโซน' },
-              { id: 'sw-3', task: 'ชุดโครงสร้าง (ช.วาริน) — งานปรับระดับดินและบดอัดพื้นที่หลังฝน', zone: 'หลัง B / ส่วนกลาง', pct: 30, note: '4 คน • ตรวจความชื้นดิน' },
-              { id: 'sw-4', task: 'ช่างงานระบบ (SN) — เดินท่อระบายน้ำเสียและท่อโสโครกชั้น 1', zone: 'หลัง A1-F1', pct: 70, note: '3 คน • เตรียมทดสอบน้ำ' },
+              { id: 'sw-1', task: 'ชุดโครงสร้าง (ข.จันลา) — เตรียมเหล็กเสาชั้น 1 โซน A1-F1 / B-F1', qty: '', unit: '', act: 5, pct: 30, workers: 11, workerUnit: 'คน', note: 'เร่งรัดงานเสาชั้น 1 (<30%)', mat: '-', matQty: '', matUnit: '' },
+              { id: 'sw-2', task: 'ชุดโครงสร้าง (ช.ชง) — งานซัพพอร์ตแผ่นพื้นชั้น 1 โซน A2-F1', qty: '', unit: '', act: 7, pct: 50, workers: 5, workerUnit: 'คน', note: 'เตรียมวางซัพพอร์ตตามผังมาร์ก', mat: '-', matQty: '', matUnit: '' },
+              { id: 'sw-3', task: 'ชุดโครงสร้าง (ช.วาริน) — งานโครงสร้าง & ปรับพื้นที่', qty: '', unit: '', act: 4, pct: 30, workers: 4, workerUnit: 'คน', note: 'ปรับระดับดินหลังฝน', mat: '-', matQty: '', matUnit: '' },
+              { id: 'sw-4', task: 'ช่างงานระบบ — งานท่อระบายน้ำ & Pipe Treatment ชั้น 1', qty: '', unit: '', act: 8, pct: 70, workers: 3, workerUnit: 'คน', note: 'เตรียมอุดร่องเทสท่อระบายน้ำ', mat: '-', matQty: '', matUnit: '' },
             ],
             nextDay: [
               { id: 'nd-1', task: 'ดำเนินงานเตรียมเหล็กเสริมเสาชั้น 1 และเสริมลูกปูน Cover', area: 'หลัง A1 / หลัง B', owner: 'ชุด ข.จันลา / วิศวกร QC' },
@@ -3164,9 +3185,15 @@
         if (cwM && cwM[1]) {
           state.daily.companyWorks.push({
             id: uid('cw'),
-            task: cwM[1].trim(),
-            zone: (cwM[2] || 'หน้างาน').trim(),
+            task: (cwM[1] + (cwM[2] ? ' โซน ' + cwM[2] : '')).trim(),
+            qty: '',
+            unit: '',
+            act: 10,
             pct: Math.min(100, Math.max(0, parseInt(cwM[3], 10) || 10)),
+            workers: 2,
+            workerUnit: 'คน',
+            tool: '-',
+            toolQty: '',
             note: 'บันทึกด้วยเสียง',
           });
           renderCompanyWorkEditor();
@@ -3176,10 +3203,17 @@
         if (swM && swM[1]) {
           state.daily.subWorks.push({
             id: uid('sw'),
-            task: swM[1].trim(),
-            zone: (swM[2] || 'หน้างาน').trim(),
+            task: (swM[1] + (swM[2] ? ' โซน ' + swM[2] : '')).trim(),
+            qty: '',
+            unit: '',
+            act: 10,
             pct: Math.min(100, Math.max(0, parseInt(swM[3], 10) || 10)),
+            workers: 3,
+            workerUnit: 'คน',
             note: 'บันทึกด้วยเสียง',
+            mat: '-',
+            matQty: '',
+            matUnit: '',
           });
           renderSubWorkEditor();
         }
@@ -3209,9 +3243,15 @@
               '<tr>' +
               '<td style="text-align:center; font-weight:700;">' + (idx + 1) + '</td>' +
               '<td><input type="text" value="' + esc(r.task) + '" onchange="updateCompanyWork(' + idx + ', \'task\', this.value)" /></td>' +
-              '<td><input type="text" value="' + esc(r.zone) + '" onchange="updateCompanyWork(' + idx + ', \'zone\', this.value)" /></td>' +
+              '<td><input type="text" style="text-align:center;" value="' + esc(r.qty || '') + '" onchange="updateCompanyWork(' + idx + ', \'qty\', this.value)" /></td>' +
+              '<td><input type="text" style="text-align:center;" value="' + esc(r.unit || '') + '" onchange="updateCompanyWork(' + idx + ', \'unit\', this.value)" /></td>' +
+              '<td><input type="number" min="0" max="100" step="1" style="text-align:center;" value="' + Number(r.act || 0) + '" onchange="updateCompanyWork(' + idx + ', \'act\', this.value)" /></td>' +
               '<td><input type="number" min="0" max="100" step="10" style="text-align:center; font-weight:700;" value="' + Number(r.pct || 0) + '" onchange="updateCompanyWork(' + idx + ', \'pct\', this.value)" /></td>' +
-              '<td><input type="text" value="' + esc(r.note) + '" onchange="updateCompanyWork(' + idx + ', \'note\', this.value)" /></td>' +
+              '<td><input type="number" min="0" style="text-align:center;" value="' + Number(r.workers || 0) + '" onchange="updateCompanyWork(' + idx + ', \'workers\', this.value)" /></td>' +
+              '<td><input type="text" style="text-align:center;" value="' + esc(r.workerUnit || 'คน') + '" onchange="updateCompanyWork(' + idx + ', \'workerUnit\', this.value)" /></td>' +
+              '<td><input type="text" value="' + esc(r.tool || '') + '" onchange="updateCompanyWork(' + idx + ', \'tool\', this.value)" /></td>' +
+              '<td><input type="text" style="text-align:center;" value="' + esc(r.toolQty || '') + '" onchange="updateCompanyWork(' + idx + ', \'toolQty\', this.value)" /></td>' +
+              '<td><input type="text" value="' + esc(r.note || '') + '" onchange="updateCompanyWork(' + idx + ', \'note\', this.value)" /></td>' +
               '<td style="text-align:center;"><button type="button" class="btn btn-soft-navy btn-sm" onclick="openRowPhotoPicker(\'daily\', \'' + esc(r.id) + '\', \'' + esc(r.task) + '\')">📷 ' + (pCount || '+') + '</button></td>' +
               '<td style="text-align:center;"><button type="button" class="btn btn-soft-rose btn-sm" onclick="deleteCompanyWork(' + idx + ')">ลบ</button></td>' +
               '</tr>'
@@ -3222,13 +3262,26 @@
 
       function updateCompanyWork(idx, key, val) {
         if (!state.daily.companyWorks[idx]) return;
-        if (key === 'pct') state.daily.companyWorks[idx].pct = Math.min(100, Math.max(0, parseInt(val, 10) || 0));
+        if (key === 'pct' || key === 'act') state.daily.companyWorks[idx][key] = Math.min(100, Math.max(0, parseInt(val, 10) || 0));
+        else if (key === 'workers') state.daily.companyWorks[idx].workers = Math.max(0, parseInt(val, 10) || 0);
         else state.daily.companyWorks[idx][key] = val;
         renderDailySheet();
       }
 
       function addCompanyWorkRow() {
-        state.daily.companyWorks.push({ id: uid('cw'), task: 'รายการงานบริษัทฯ เพิ่มเติม', zone: 'หลัง A1', pct: 10, note: '' });
+        state.daily.companyWorks.push({
+          id: uid('cw'),
+          task: 'รายการงานบริษัทฯ เพิ่มเติม',
+          qty: '',
+          unit: '',
+          act: 10,
+          pct: 10,
+          workers: 2,
+          workerUnit: 'คน',
+          tool: '-',
+          toolQty: '',
+          note: '',
+        });
         renderCompanyWorkEditor();
         renderDailySheet();
       }
@@ -3239,13 +3292,23 @@
         state.daily.companyWorks.push({
           id: uid('cw'),
           task: t,
-          zone: (document.getElementById('q-cw-zone').value || '').trim() || 'หน้างาน',
+          qty: (document.getElementById('q-cw-qty').value || '').trim(),
+          unit: (document.getElementById('q-cw-unit').value || '').trim(),
+          act: Math.min(100, Math.max(0, parseInt(document.getElementById('q-cw-act').value, 10) || 0)),
           pct: Math.min(100, Math.max(0, parseInt(document.getElementById('q-cw-pct').value, 10) || 0)),
+          workers: Math.max(0, parseInt(document.getElementById('q-cw-workers').value, 10) || 0),
+          workerUnit: 'คน',
+          tool: (document.getElementById('q-cw-tool').value || '').trim() || '-',
+          toolQty: '',
           note: (document.getElementById('q-cw-note').value || '').trim(),
         });
         document.getElementById('q-cw-task').value = '';
-        document.getElementById('q-cw-zone').value = '';
+        document.getElementById('q-cw-qty').value = '';
+        document.getElementById('q-cw-unit').value = '';
+        document.getElementById('q-cw-act').value = '';
         document.getElementById('q-cw-pct').value = '';
+        document.getElementById('q-cw-workers').value = '';
+        document.getElementById('q-cw-tool').value = '';
         document.getElementById('q-cw-note').value = '';
         renderCompanyWorkEditor();
         renderDailySheet();
@@ -3267,9 +3330,16 @@
               '<tr>' +
               '<td style="text-align:center; font-weight:700;">' + (idx + 1) + '</td>' +
               '<td><input type="text" value="' + esc(r.task) + '" onchange="updateSubWork(' + idx + ', \'task\', this.value)" /></td>' +
-              '<td><input type="text" value="' + esc(r.zone) + '" onchange="updateSubWork(' + idx + ', \'zone\', this.value)" /></td>' +
+              '<td><input type="text" style="text-align:center;" value="' + esc(r.qty || '') + '" onchange="updateSubWork(' + idx + ', \'qty\', this.value)" /></td>' +
+              '<td><input type="text" style="text-align:center;" value="' + esc(r.unit || '') + '" onchange="updateSubWork(' + idx + ', \'unit\', this.value)" /></td>' +
+              '<td><input type="number" min="0" max="100" step="1" style="text-align:center;" value="' + Number(r.act || 0) + '" onchange="updateSubWork(' + idx + ', \'act\', this.value)" /></td>' +
               '<td><input type="number" min="0" max="100" step="10" style="text-align:center; font-weight:700;" value="' + Number(r.pct || 0) + '" onchange="updateSubWork(' + idx + ', \'pct\', this.value)" /></td>' +
-              '<td><input type="text" value="' + esc(r.note) + '" onchange="updateSubWork(' + idx + ', \'note\', this.value)" /></td>' +
+              '<td><input type="number" min="0" style="text-align:center;" value="' + Number(r.workers || 0) + '" onchange="updateSubWork(' + idx + ', \'workers\', this.value)" /></td>' +
+              '<td><input type="text" style="text-align:center;" value="' + esc(r.workerUnit || 'คน') + '" onchange="updateSubWork(' + idx + ', \'workerUnit\', this.value)" /></td>' +
+              '<td><input type="text" value="' + esc(r.note || '') + '" onchange="updateSubWork(' + idx + ', \'note\', this.value)" /></td>' +
+              '<td><input type="text" value="' + esc(r.mat || '') + '" onchange="updateSubWork(' + idx + ', \'mat\', this.value)" /></td>' +
+              '<td><input type="text" style="text-align:center;" value="' + esc(r.matQty || '') + '" onchange="updateSubWork(' + idx + ', \'matQty\', this.value)" /></td>' +
+              '<td><input type="text" style="text-align:center;" value="' + esc(r.matUnit || '') + '" onchange="updateSubWork(' + idx + ', \'matUnit\', this.value)" /></td>' +
               '<td style="text-align:center;"><button type="button" class="btn btn-soft-navy btn-sm" onclick="openRowPhotoPicker(\'daily\', \'' + esc(r.id) + '\', \'' + esc(r.task) + '\')">📷 ' + (pCount || '+') + '</button></td>' +
               '<td style="text-align:center;"><button type="button" class="btn btn-soft-rose btn-sm" onclick="deleteSubWork(' + idx + ')">ลบ</button></td>' +
               '</tr>'
@@ -3280,13 +3350,27 @@
 
       function updateSubWork(idx, key, val) {
         if (!state.daily.subWorks[idx]) return;
-        if (key === 'pct') state.daily.subWorks[idx].pct = Math.min(100, Math.max(0, parseInt(val, 10) || 0));
+        if (key === 'pct' || key === 'act') state.daily.subWorks[idx][key] = Math.min(100, Math.max(0, parseInt(val, 10) || 0));
+        else if (key === 'workers') state.daily.subWorks[idx].workers = Math.max(0, parseInt(val, 10) || 0);
         else state.daily.subWorks[idx][key] = val;
         renderDailySheet();
       }
 
       function addSubWorkRow() {
-        state.daily.subWorks.push({ id: uid('sw'), task: 'งานผู้รับเหมาช่วงเพิ่มเติม', zone: 'หลัง B', pct: 10, note: '' });
+        state.daily.subWorks.push({
+          id: uid('sw'),
+          task: 'งานผู้รับเหมาช่วงเพิ่มเติม',
+          qty: '',
+          unit: '',
+          act: 10,
+          pct: 10,
+          workers: 3,
+          workerUnit: 'คน',
+          note: '',
+          mat: '-',
+          matQty: '',
+          matUnit: '',
+        });
         renderSubWorkEditor();
         renderDailySheet();
       }
@@ -3297,14 +3381,25 @@
         state.daily.subWorks.push({
           id: uid('sw'),
           task: t,
-          zone: (document.getElementById('q-sw-zone').value || '').trim() || 'หน้างาน',
+          qty: (document.getElementById('q-sw-qty').value || '').trim(),
+          unit: (document.getElementById('q-sw-unit').value || '').trim(),
+          act: Math.min(100, Math.max(0, parseInt(document.getElementById('q-sw-act').value, 10) || 0)),
           pct: Math.min(100, Math.max(0, parseInt(document.getElementById('q-sw-pct').value, 10) || 0)),
+          workers: Math.max(0, parseInt(document.getElementById('q-sw-workers').value, 10) || 0),
+          workerUnit: 'คน',
           note: (document.getElementById('q-sw-note').value || '').trim(),
+          mat: (document.getElementById('q-sw-mat').value || '').trim() || '-',
+          matQty: '',
+          matUnit: '',
         });
         document.getElementById('q-sw-task').value = '';
-        document.getElementById('q-sw-zone').value = '';
+        document.getElementById('q-sw-qty').value = '';
+        document.getElementById('q-sw-unit').value = '';
+        document.getElementById('q-sw-act').value = '';
         document.getElementById('q-sw-pct').value = '';
+        document.getElementById('q-sw-workers').value = '';
         document.getElementById('q-sw-note').value = '';
+        document.getElementById('q-sw-mat').value = '';
         renderSubWorkEditor();
         renderDailySheet();
       }
@@ -3319,13 +3414,13 @@
         var tbody = document.getElementById('next-day-tbody');
         if (!tbody) return;
         tbody.innerHTML = (state.daily.nextDay || [])
-          .map(function (n, idx) {
+          .map(function (r, idx) {
             return (
               '<tr>' +
               '<td style="text-align:center; font-weight:700;">' + (idx + 1) + '</td>' +
-              '<td><input type="text" value="' + esc(n.task) + '" onchange="updateNextDay(' + idx + ', \'task\', this.value)" /></td>' +
-              '<td><input type="text" value="' + esc(n.area) + '" onchange="updateNextDay(' + idx + ', \'area\', this.value)" /></td>' +
-              '<td><input type="text" value="' + esc(n.owner) + '" onchange="updateNextDay(' + idx + ', \'owner\', this.value)" /></td>' +
+              '<td><input type="text" value="' + esc(r.task) + '" onchange="updateNextDay(' + idx + ', \'task\', this.value)" /></td>' +
+              '<td><input type="text" value="' + esc(r.area || '') + '" onchange="updateNextDay(' + idx + ', \'area\', this.value)" /></td>' +
+              '<td><input type="text" value="' + esc(r.owner || '') + '" onchange="updateNextDay(' + idx + ', \'owner\', this.value)" /></td>' +
               '<td style="text-align:center;"><button type="button" class="btn btn-soft-rose btn-sm" onclick="deleteNextDay(' + idx + ')">ลบ</button></td>' +
               '</tr>'
             );
@@ -3340,7 +3435,12 @@
       }
 
       function addNextDayRow() {
-        state.daily.nextDay.push({ id: uid('nd'), task: 'งานวันถัดไปเพิ่มเติม', area: 'โซนหน้างาน', owner: 'วิศวกร / โฟร์แมน' });
+        state.daily.nextDay.push({
+          id: uid('nd'),
+          task: 'รายการงานที่จะดำเนินการวันถัดไป',
+          area: 'ตามแผนหน้างาน',
+          owner: 'วิศวกร / โฟร์แมน',
+        });
         renderNextDayEditor();
         renderDailySheet();
       }
@@ -3351,7 +3451,7 @@
         state.daily.nextDay.push({
           id: uid('nd'),
           task: t,
-          area: (document.getElementById('q-nd-area').value || '').trim() || 'หน้างาน',
+          area: (document.getElementById('q-nd-area').value || '').trim() || 'ตามแผนหน้างาน',
           owner: (document.getElementById('q-nd-owner').value || '').trim() || 'วิศวกร / โฟร์แมน',
         });
         document.getElementById('q-nd-task').value = '';
@@ -3367,31 +3467,40 @@
         renderDailySheet();
       }
 
-      function setInteractivePct(group, rowIdx, pctVal) {
+      function buildInteractivePctCellsHtml(group, rowIdx, pctVal) {
+        var pct = Math.min(100, Math.max(0, parseInt(pctVal, 10) || 0));
+        var html = '';
+        for (var step = 10; step <= 100; step += 10) {
+          var filled = rowIdx >= 0 && pct >= step;
+          var clickAttr =
+            rowIdx >= 0
+              ? ' onclick="setInteractivePct(\'' + group + '\', ' + rowIdx + ', ' + step + ')" title="ตั้งค่าความคืบหน้า ' + step + '%"'
+              : '';
+          html += '<td class="pct-cell' + (filled ? ' pct-filled' : '') + '"' + clickAttr + '>' + (filled ? '■' : '□') + '</td>';
+        }
+        return html;
+      }
+
+      function setInteractivePct(group, rowIdx, stepVal) {
         var list = group === 'company' ? state.daily.companyWorks : state.daily.subWorks;
         if (!list || !list[rowIdx]) return;
-        list[rowIdx].pct = list[rowIdx].pct === pctVal ? Math.max(0, pctVal - 10) : pctVal;
+        list[rowIdx].pct = list[rowIdx].pct === stepVal ? Math.max(0, stepVal - 10) : stepVal;
         if (group === 'company') renderCompanyWorkEditor();
         else renderSubWorkEditor();
         renderDailySheet();
       }
 
-      function buildInteractivePctCellsHtml(group, rowIdx, pct) {
-        var val = Math.min(100, Math.max(0, Number(pct || 0)));
-        var step = Math.round(val / 10) * 10;
-        var out = '';
-        for (var p = 10; p <= 100; p += 10) {
-          var filled = val > 0 && p <= step;
-          var clickAttr = rowIdx >= 0 ? ' onclick="setInteractivePct(\'' + group + '\', ' + rowIdx + ', ' + p + ')" title="คลิกตั้งค่า ' + p + '%"' : '';
-          out += '<td class="pct-cell' + (filled ? ' pct-filled' : '') + '"' + clickAttr + '>' + (filled ? '■' : '') + '</td>';
-        }
-        return out;
+      function buildCompanyColgroupHtml() {
+        var cols = '<colgroup><col class="cw-seq" /><col class="cw-task" /><col class="cw-qty" /><col class="cw-unit" /><col class="cw-act" />';
+        for (var i = 0; i < 10; i++) cols += '<col class="cw-pct" />';
+        cols += '<col class="cw-cum" /><col class="cw-workers" /><col class="cw-wunit" /><col class="cw-tool" /><col class="cw-tqty" /><col class="cw-remark" /></colgroup>';
+        return cols;
       }
 
-      function buildWorkColgroupHtml() {
-        var cols = '<colgroup><col class="col-seq" /><col class="col-task" /><col class="col-zone" />';
-        for (var i = 0; i < 10; i++) cols += '<col class="col-pct" />';
-        cols += '<col class="col-remark" /></colgroup>';
+      function buildSubColgroupHtml() {
+        var cols = '<colgroup><col class="sw-seq" /><col class="sw-task" /><col class="sw-qty" /><col class="sw-unit" /><col class="sw-act" />';
+        for (var i = 0; i < 10; i++) cols += '<col class="sw-pct" />';
+        cols += '<col class="sw-cum" /><col class="sw-workers" /><col class="sw-wunit" /><col class="sw-remark" /><col class="sw-mat" /><col class="sw-mqty" /><col class="sw-munit" /></colgroup>';
         return cols;
       }
 
@@ -3419,12 +3528,19 @@
                 '<tr>' +
                 '<td style="text-align:center;">' + (i + 1) + '</td>' +
                 '<td><strong>' + esc(cw.task) + '</strong></td>' +
-                '<td>' + esc(cw.zone) + '</td>' +
+                '<td style="text-align:center;">' + esc(cw.qty || '') + '</td>' +
+                '<td style="text-align:center;">' + esc(cw.unit || '') + '</td>' +
+                '<td style="text-align:center;">' + (cw.act !== undefined && cw.act !== '' ? Number(cw.act) + '%' : '') + '</td>' +
                 buildInteractivePctCellsHtml('company', i, cw.pct) +
-                '<td>' + esc(cw.note) + '</td>' +
+                '<td style="text-align:center; font-weight:700;">' + Number(cw.pct || 0) + '%</td>' +
+                '<td style="text-align:center; font-weight:700;">' + (cw.workers !== undefined && cw.workers !== '' ? Number(cw.workers) : '') + '</td>' +
+                '<td style="text-align:center;">' + esc(cw.workerUnit || 'คน') + '</td>' +
+                '<td>' + esc(cw.tool || '') + '</td>' +
+                '<td style="text-align:center;">' + esc(cw.toolQty || '') + '</td>' +
+                '<td>' + esc(cw.note || '') + '</td>' +
                 '</tr>';
             } else {
-              cwRowsHtml += '<tr><td style="height:18px;"></td><td></td><td></td>' + buildInteractivePctCellsHtml('company', -1, 0) + '<td></td></tr>';
+              cwRowsHtml += '<tr><td style="height:18px;"></td><td></td><td></td><td></td><td></td>' + buildInteractivePctCellsHtml('company', -1, 0) + '<td></td><td></td><td></td><td></td><td></td><td></td></tr>';
             }
           }
 
@@ -3438,12 +3554,20 @@
                 '<tr>' +
                 '<td style="text-align:center;">' + (j + 1) + '</td>' +
                 '<td><strong>' + esc(sw.task) + '</strong></td>' +
-                '<td>' + esc(sw.zone) + '</td>' +
+                '<td style="text-align:center;">' + esc(sw.qty || '') + '</td>' +
+                '<td style="text-align:center;">' + esc(sw.unit || '') + '</td>' +
+                '<td style="text-align:center;">' + (sw.act !== undefined && sw.act !== '' ? Number(sw.act) + '%' : '') + '</td>' +
                 buildInteractivePctCellsHtml('sub', j, sw.pct) +
-                '<td>' + esc(sw.note) + '</td>' +
+                '<td style="text-align:center; font-weight:700;">' + Number(sw.pct || 0) + '%</td>' +
+                '<td style="text-align:center; font-weight:700;">' + (sw.workers !== undefined && sw.workers !== '' ? Number(sw.workers) : '') + '</td>' +
+                '<td style="text-align:center;">' + esc(sw.workerUnit || 'คน') + '</td>' +
+                '<td>' + esc(sw.note || '') + '</td>' +
+                '<td>' + esc(sw.mat || '') + '</td>' +
+                '<td style="text-align:center;">' + esc(sw.matQty || '') + '</td>' +
+                '<td style="text-align:center;">' + esc(sw.matUnit || '') + '</td>' +
                 '</tr>';
             } else {
-              swRowsHtml += '<tr><td style="height:18px;"></td><td></td><td></td>' + buildInteractivePctCellsHtml('sub', -1, 0) + '<td></td></tr>';
+              swRowsHtml += '<tr><td style="height:18px;"></td><td></td><td></td><td></td><td></td>' + buildInteractivePctCellsHtml('sub', -1, 0) + '<td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
             }
           }
 
@@ -3485,13 +3609,20 @@
               '<div>' + (d.copyType === 'ต้นฉบับ' ? '☑' : '☐') + ' ต้นฉบับ &nbsp;&nbsp; ' + (d.copyType === 'สำเนา' ? '☑' : '☐') + ' สำเนา &nbsp;&nbsp;&nbsp; วันที่ &nbsp; <strong>' + esc(d.date) + '</strong></div>' +
               '</div>' +
               '<table class="fm42-table">' +
-              buildWorkColgroupHtml() +
+              buildCompanyColgroupHtml() +
               '<thead>' +
               '<tr>' +
               '<th rowspan="2">ลำดับ</th>' +
-              '<th rowspan="2">รายการงานบริษัทฯ (คลิกช่อง % เพื่อปรับค่า)</th>' +
-              '<th rowspan="2">โซน / หลัง</th>' +
+              '<th rowspan="2">งานบริษัทฯ</th>' +
+              '<th rowspan="2">ปริมาณ</th>' +
+              '<th rowspan="2">หน่วย</th>' +
+              '<th rowspan="2">ACT</th>' +
               '<th colspan="10">ความคืบหน้างาน %</th>' +
+              '<th rowspan="2">สะสม</th>' +
+              '<th rowspan="2">ผู้ปฏิบัติงาน</th>' +
+              '<th rowspan="2">จำนวน</th>' +
+              '<th rowspan="2">เครื่องมือ</th>' +
+              '<th rowspan="2">จำนวน</th>' +
               '<th rowspan="2">หมายเหตุ</th>' +
               '</tr>' +
               '<tr>' +
@@ -3502,14 +3633,22 @@
               '<tbody>' + cwRowsHtml + '</tbody>' +
               '</table>' +
               '<table class="fm42-table">' +
-              buildWorkColgroupHtml() +
+              buildSubColgroupHtml() +
               '<thead>' +
               '<tr>' +
               '<th rowspan="2">ลำดับ</th>' +
-              '<th rowspan="2">รายการงานผู้รับเหมาช่วง (คลิกช่อง % เพื่อปรับค่า)</th>' +
-              '<th rowspan="2">โซน / หลัง</th>' +
+              '<th rowspan="2">งานผู้รับเหมาช่วง</th>' +
+              '<th rowspan="2">ปริมาณ</th>' +
+              '<th rowspan="2">หน่วย</th>' +
+              '<th rowspan="2">ACT</th>' +
               '<th colspan="10">ความคืบหน้างาน %</th>' +
+              '<th rowspan="2">สะสม</th>' +
+              '<th rowspan="2">ผู้ปฏิบัติงาน</th>' +
+              '<th rowspan="2">จำนวน</th>' +
               '<th rowspan="2">หมายเหตุ</th>' +
+              '<th rowspan="2">วัสดุนำเข้าโครงการ</th>' +
+              '<th rowspan="2">จำนวน</th>' +
+              '<th rowspan="2">หน่วย</th>' +
               '</tr>' +
               '<tr>' +
               '<th class="pct-cell">10</th><th class="pct-cell">20</th><th class="pct-cell">30</th><th class="pct-cell">40</th><th class="pct-cell">50</th>' +
@@ -3591,68 +3730,26 @@
         syncDailyInputsToState();
         var d = state.daily;
         var totalStaff = Number(d.staffCompany || 0) + Number(d.staffSub || 0);
-        var snap = {
-          id: uid('drp'),
-          savedAt: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
-          docNo: d.docNo || 'BCC-AYB-DRP',
-          project: d.project || 'โครงการ',
-          date: d.date || '-',
-          totalStaff: totalStaff,
-          reporterName: d.reporterName || '-',
-          reviewerName: d.reviewerName || '-',
-          payload: JSON.parse(
-            JSON.stringify({
-              project: d.project,
-              docNo: d.docNo,
-              date: d.date,
-              nextDate: d.nextDate,
-              copyType: d.copyType,
-              workTimeType: d.workTimeType,
-              w1: d.w1,
-              s1: d.s1,
-              w2: d.w2,
-              s2: d.s2,
-              w3: d.w3,
-              s3: d.s3,
-              staffCompany: d.staffCompany,
-              staffSub: d.staffSub,
-              equipment: d.equipment,
-              companyWorks: d.companyWorks,
-              subWorks: d.subWorks,
-              nextDay: d.nextDay,
-              visitors: d.visitors,
-              events: d.events,
-              reporterName: d.reporterName,
-              reviewerName: d.reviewerName,
-              reporterSigData: d.reporterSigData,
-              reviewerSigData: d.reviewerSigData,
-              photos: d.photos,
-            })
-          ),
-        };
         if (!Array.isArray(d.savedReports)) d.savedReports = [];
-        d.savedReports.unshift(snap);
-        if (d.savedReports.length > 15) d.savedReports.length = 15;
+
+        var snapshot = {
+          id: uid('rep'),
+          savedAt: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
+          docNo: d.docNo || 'FM-42-COR Rev.1',
+          date: d.date || '',
+          project: d.project || '',
+          totalStaff: totalStaff,
+          staffCompany: Number(d.staffCompany || 0),
+          staffSub: Number(d.staffSub || 0),
+          reporterName: d.reporterName || '',
+          reviewerName: d.reviewerName || '',
+          data: JSON.parse(JSON.stringify(d)),
+        };
+        snapshot.data.savedReports = [];
+        d.savedReports.unshift(snapshot);
         persistState();
         renderDailySavedList();
-        showBanner('บันทึกรายงานประจำวัน (' + snap.docNo + ') ลงคลังเรียบร้อยแล้ว', '💾', false);
-      }
-
-      function loadDailySnapshot(id) {
-        var found = (state.daily.savedReports || []).find(function (x) { return x.id === id; });
-        if (!found || !found.payload) return;
-        var keepHistory = state.daily.savedReports;
-        state.daily = Object.assign({}, state.daily, found.payload);
-        state.daily.savedReports = keepHistory;
-        persistState();
-        hydrateDaily();
-        showBanner('เปิดรายงานประจำวันที่บันทึกไว้ (' + found.docNo + ' — ' + found.date + ') แล้ว', '📂', false);
-      }
-
-      function deleteDailySnapshot(id) {
-        state.daily.savedReports = (state.daily.savedReports || []).filter(function (x) { return x.id !== id; });
-        persistState();
-        renderDailySavedList();
+        showBanner('บันทึกรายงานประจำวัน (' + snapshot.docNo + ' • ' + snapshot.date + ') ลงคลังเรียบร้อยแล้ว', '💾', false);
       }
 
       function renderDailySavedList() {
@@ -3663,35 +3760,50 @@
         if (!tbody) return;
 
         if (!list.length) {
-          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b;">ยังไม่มีรายงานที่บันทึกไว้ — กดปุ่ม "💾 บันทึกลงคลัง" เพื่อเก็บเข้าคลังเครื่องครับ</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b;">ยังไม่มีรายงานที่บันทึกไว้ — กดปุ่ม "บันทึกรายงานฉบับปัจจุบัน" เพื่อเก็บเข้าคลังในเครื่องครับ</td></tr>';
           return;
         }
 
         tbody.innerHTML = list
-          .map(function (s) {
+          .map(function (rep, idx) {
             return (
               '<tr>' +
-              '<td><strong>' + esc(s.docNo) + '</strong><br/><span style="font-size:11px; color:#64748b;">วันที่ ' + esc(s.date) + ' (บันทึก ' + esc(s.savedAt || '-') + ')</span></td>' +
-              '<td><strong>' + esc(s.project) + '</strong></td>' +
-              '<td>รวม <strong>' + Number(s.totalStaff || 0) + '</strong> คน</td>' +
-              '<td style="font-size:12px;">รายงาน: ' + esc(s.reporterName) + '<br/>ตรวจ: ' + esc(s.reviewerName) + '</td>' +
-              '<td style="text-align:center;"><div style="display:flex; gap:4px; justify-content:center;"><button type="button" class="btn btn-navy btn-sm" onclick="loadDailySnapshot(\'' + esc(s.id) + '\')">เปิดดู</button><button type="button" class="btn btn-soft-rose btn-sm" onclick="deleteDailySnapshot(\'' + esc(s.id) + '\')">ลบ</button></div></td>' +
+              '<td><strong>' + esc(rep.docNo) + '</strong><br/><span style="font-size:11.5px; color:#475569;">' + esc(rep.date) + ' (' + esc(rep.savedAt || '') + ')</span></td>' +
+              '<td><strong>' + esc(rep.project) + '</strong></td>' +
+              '<td><strong>' + Number(rep.totalStaff || 0) + ' คน</strong> <span style="font-size:11.5px; color:#475569;">(' + Number(rep.staffCompany || 0) + '+' + Number(rep.staffSub || 0) + ')</span></td>' +
+              '<td style="font-size:12px;">ผู้รายงาน: ' + esc(rep.reporterName || '-') + '<br/>ผู้ตรวจสอบ: ' + esc(rep.reviewerName || '-') + '</td>' +
+              '<td style="text-align:center;"><button type="button" class="btn btn-navy btn-sm" onclick="loadDailySnapshot(' + idx + ')">เปิด</button> <button type="button" class="btn btn-soft-rose btn-sm" onclick="deleteDailySnapshot(' + idx + ')">ลบ</button></td>' +
               '</tr>'
             );
           })
           .join('');
       }
 
-      /* ===================================================================
-         TAB 2: QC INSPECTION & AUTO NCR GENERATION
-         =================================================================== */
+      function loadDailySnapshot(idx) {
+        var list = state.daily.savedReports || [];
+        var snap = list[idx];
+        if (!snap || !snap.data) return;
+        var keepReports = list.slice();
+        state.daily = Object.assign({}, getDefaultState().daily, snap.data, { savedReports: keepReports });
+        hydrateDaily();
+        showBanner('เปิดรายงาน ' + snap.docNo + ' (' + snap.date + ') เรียบร้อยแล้ว', '📂', false);
+      }
+
+      function deleteDailySnapshot(idx) {
+        var list = state.daily.savedReports || [];
+        list.splice(idx, 1);
+        state.daily.savedReports = list;
+        persistState();
+        renderDailySavedList();
+      }
+
       function renderQcPanel() {
         var cat = document.getElementById('qc-filter-cat').value || 'STR';
         var bldg = document.getElementById('qc-filter-bldg').value || 'หลัง A1';
         var round = document.getElementById('qc-filter-round').value || 'รอบที่ 1';
 
-        var lbl = document.getElementById('qc-active-label');
-        if (lbl) lbl.textContent = 'เช็กลิสต์มาตรฐาน • ' + cat + ' • ' + bldg + ' • ' + round;
+        var activeLbl = document.getElementById('qc-active-label');
+        if (activeLbl) activeLbl.textContent = 'เช็กลิสต์มาตรฐาน • ' + cat + ' • ' + bldg + ' • ' + round;
 
         var filtered = (state.qc.items || []).filter(function (it) {
           return it.cat === cat && it.bldg === bldg && it.round === round;
@@ -4634,48 +4746,59 @@
         var m = computeLiveTcqMetrics();
         var pillarsEl = document.getElementById('pdca-tcq-pillars');
         if (pillarsEl) {
+          var timeCls = m.delayedRfaCount > 0 ? 'badge-warn' : 'badge-ok';
+          var costCls = m.remainingBudget < 0 ? 'badge-danger' : 'badge-ok';
+          var qualCls = m.openNcrCount > 0 ? 'badge-warn' : 'badge-ok';
+
           pillarsEl.innerHTML =
             '<div class="tcq-card tcq-time">' +
-            '<div class="tcq-head"><span class="tcq-title">⏱️ 1. TIME (เวลา &amp; ความคืบหน้า)</span><span class="badge ' + (m.delayedRfaCount > 0 ? 'badge-warn' : 'badge-ok') + '">' + (m.delayedRfaCount > 0 ? 'เฝ้าระวัง RFA ล่าช้า' : 'ตามแผนงาน') + '</span></div>' +
-            '<div class="tcq-metric-main" style="color:#0369a1;">ความคืบหน้าเฉลี่ย ' + m.avgProgress + '%</div>' +
+            '<div class="tcq-head"><span class="tcq-title">⏱️ TIME — เวลา &amp; แผนงาน</span><span class="badge ' + timeCls + '">' + (m.delayedRfaCount > 0 ? 'RFA ล่าช้า ' + m.delayedRfaCount : 'ตามแผน') + '</span></div>' +
+            '<div class="tcq-metric-main" style="color:#0284c7;">ความคืบหน้าเฉลี่ย ' + m.avgProgress + '%</div>' +
             '<ul class="tcq-sub-list">' +
-            '<li>เอกสาร RFA ล่าช้า / เกินกำหนด: <strong>' + m.delayedRfaCount + ' ฉบับ</strong></li>' +
-            '<li>แผนงานวันรุ่งขึ้น (Next Day Plan): <strong>' + m.nextDayCount + ' รายการ</strong></li>' +
-            '<li>แผนนำเสนอแบบ &amp; วัสดุรวม: <strong>526 รายการ (Shop 307 / MAT 210 / RFI 9)</strong></li>' +
-            '</ul></div>' +
+            '<li>แผนงานวันถัดไป (Next Day): <strong>' + m.nextDayCount + ' รายการ</strong></li>' +
+            '<li>เอกสาร RFA ล่าช้า/เลยกำหนด: <strong>' + m.delayedRfaCount + ' ฉบับ</strong></li>' +
+            '<li>รายการ BOQ รอผล RFA: <strong>' + m.blockedBoqCount + ' รายการ</strong></li>' +
+            '</ul>' +
+            '</div>' +
             '<div class="tcq-card tcq-cost">' +
-            '<div class="tcq-head"><span class="tcq-title">💰 2. COST (ต้นทุน &amp; งบ BOQ)</span><span class="badge ' + (m.remainingBudget < 0 ? 'badge-danger' : 'badge-ok') + '">' + (m.remainingBudget < 0 ? 'เกินงบ BOQ' : 'อยู่ในกรอบงบ') + '</span></div>' +
-            '<div class="tcq-metric-main" style="color:#b45309;">งบคงเหลือ ฿' + fmtMoney(m.remainingBudget) + '</div>' +
+            '<div class="tcq-head"><span class="tcq-title">💰 COST — งบประมาณ &amp; BOQ</span><span class="badge ' + costCls + '">' + (m.remainingBudget < 0 ? 'เกินงบ BOQ' : 'ในกรอบงบ') + '</span></div>' +
+            '<div class="tcq-metric-main" style="color:#d97706;">คงเหลือ ฿' + fmtMoney(m.remainingBudget) + '</div>' +
             '<ul class="tcq-sub-list">' +
-            '<li>งบ BOQ ตั้งต้นรวม: <strong>฿' + fmtMoney(m.totalBoqBudget) + '</strong> (สั่งซื้อแล้ว ฿' + fmtMoney(m.totalCommitted) + ')</li>' +
-            '<li>ส่วนต่างจัดซื้อเทียบงบ BOQ: <strong style="color:' + (m.budgetVariance >= 0 ? '#047857' : '#be123c') + ';">' + (m.budgetVariance >= 0 ? '+' : '-') + '฿' + fmtMoney(Math.abs(m.budgetVariance)) + '</strong></li>' +
-            '<li>รายการที่ถูกล็อก PO (รอ RFA): <strong>' + m.blockedBoqCount + ' รายการ</strong></li>' +
-            '</ul></div>' +
+            '<li>งบ BOQ ตั้งต้นรวม: <strong>฿' + fmtMoney(m.totalBoqBudget) + '</strong></li>' +
+            '<li>ยอดสั่งซื้อ PO สะสม: <strong>฿' + fmtMoney(m.totalCommitted) + '</strong></li>' +
+            '<li>ส่วนต่างราคาซื้อจริง: <strong>' + (m.budgetVariance >= 0 ? '+' : '-') + '฿' + fmtMoney(Math.abs(m.budgetVariance)) + '</strong></li>' +
+            '</ul>' +
+            '</div>' +
             '<div class="tcq-card tcq-quality">' +
-            '<div class="tcq-head"><span class="tcq-title">🛡️ 3. QUALITY (คุณภาพ ISO 9001)</span><span class="badge ' + (m.openNcrCount > 0 ? 'badge-warn' : 'badge-ok') + '">' + (m.openNcrCount > 0 ? 'มี NCR รอปิดจุด' : 'ผ่านเกณฑ์มาตรฐาน') + '</span></div>' +
-            '<div class="tcq-metric-main" style="color:#047857;">อัตราผ่านเกณฑ์ QC ' + m.qcPassRate + '%</div>' +
+            '<div class="tcq-head"><span class="tcq-title">🛡️ QUALITY — คุณภาพ &amp; NCR</span><span class="badge ' + qualCls + '">' + (m.openNcrCount > 0 ? 'NCR ค้าง ' + m.openNcrCount : 'ผ่านเกณฑ์') + '</span></div>' +
+            '<div class="tcq-metric-main" style="color:#059669;">ผ่านเกณฑ์ QC ' + m.qcPassRate + '%</div>' +
             '<ul class="tcq-sub-list">' +
-            '<li>จุดตรวจผ่านเกณฑ์: <strong>' + m.passedCount + ' / ' + m.checkedCount + ' รายการตรวจ</strong></li>' +
-            '<li>ใบแก้ไข NCR คงค้าง: <strong>' + m.openNcrCount + ' ใบ</strong></li>' +
-            '<li>ระบบ Human-in-the-Loop ยืนยันแล้ว: <strong>' + (state.pdca.processes || []).filter(function (p) { return p.hitlConfirmed; }).length + ' / 5 กระบวนการ</strong></li>' +
-            '</ul></div>';
+            '<li>ตรวจแล้ว: <strong>' + m.passedCount + '/' + m.checkedCount + ' รายการ</strong></li>' +
+            '<li>ใบแก้ไขข้อบกพร่อง (NCR) คงค้าง: <strong>' + m.openNcrCount + ' รายการ</strong></li>' +
+            '<li>มาตรฐานควบคุม: <strong>ISO 9001 / FM-42 &amp; FM-44</strong></li>' +
+            '</ul>' +
+            '</div>';
         }
 
         var matTbody = document.getElementById('pdca-matrix-tbody');
+        var procs = state.pdca.processes || [];
         if (matTbody) {
-          matTbody.innerHTML = (state.pdca.processes || [])
+          matTbody.innerHTML = procs
             .map(function (p, idx) {
               return (
-                '<tr class="' + (!p.hitlConfirmed ? 'row-warn' : '') + '">' +
+                '<tr>' +
                 '<td><strong>' + esc(p.name) + '</strong></td>' +
-                '<td style="font-size:12px;">' + esc(p.plan) + '</td>' +
-                '<td style="font-size:12px;">' + esc(p.do) + '</td>' +
-                '<td style="font-size:12px; background:#f8fafc;">' + esc(p.check) + '</td>' +
-                '<td><textarea rows="2" style="font-size:12px;" onchange="updatePdcaProcess(' + idx + ', \'act\', this.value)">' + esc(p.act) + '</textarea></td>' +
-                '<td><label style="display:flex; align-items:flex-start; gap:6px; font-size:12px; cursor:pointer;">' +
-                '<input type="checkbox"' + (p.hitlConfirmed ? ' checked' : '') + ' onchange="updatePdcaProcess(' + idx + ', \'hitlConfirmed\', this.checked)" />' +
-                '<span>' + esc(p.hitlRole) + '<br/><strong style="color:' + (p.hitlConfirmed ? '#047857' : '#b45309') + ';">' + (p.hitlConfirmed ? '✓ ยืนยันแล้ว' : 'รอยืนยัน HITL') + '</strong></span>' +
-                '</label></td>' +
+                '<td><span class="pdca-stage-badge pdca-P">P</span><div style="margin-top:4px; font-size:12px;">' + esc(p.plan) + '</div></td>' +
+                '<td><span class="pdca-stage-badge pdca-D">D</span><div style="margin-top:4px; font-size:12px;">' + esc(p.do) + '</div></td>' +
+                '<td><span class="pdca-stage-badge pdca-C">C</span><div style="margin-top:4px; font-size:12px;">' + esc(p.check) + '</div></td>' +
+                '<td><span class="pdca-stage-badge pdca-A">A</span><div style="margin-top:4px; font-size:12px;">' + esc(p.act) + '</div></td>' +
+                '<td>' +
+                '<div style="font-size:11.5px; color:#475569; margin-bottom:5px;">' + esc(p.hitlRole) + '</div>' +
+                '<label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-size:12px;">' +
+                '<input type="checkbox"' + (p.hitlConfirmed ? ' checked' : '') + ' onchange="togglePdcaHitl(' + idx + ', this.checked)" />' +
+                '<span>' + (p.hitlConfirmed ? 'ยืนยันผลแล้ว' : 'รอยืนยัน (HITL)') + '</span>' +
+                '</label>' +
+                '</td>' +
                 '</tr>'
               );
             })
@@ -4683,19 +4806,18 @@
         }
 
         var risks = state.pdca.risks || [];
-        var rkCount = document.getElementById('pdca-risk-count');
-        if (rkCount) rkCount.textContent = String(risks.length);
-
-        var rkTbody = document.getElementById('pdca-risk-tbody');
-        if (rkTbody) {
-          rkTbody.innerHTML = risks
+        var rCountEl = document.getElementById('pdca-risk-count');
+        var rTbody = document.getElementById('pdca-risk-tbody');
+        if (rCountEl) rCountEl.textContent = String(risks.length);
+        if (rTbody) {
+          rTbody.innerHTML = risks
             .map(function (rk, idx) {
-              var pBadge = rk.pillar === 'COST' ? 'badge-warn' : rk.pillar === 'QUALITY' ? 'badge-ok' : 'badge-info';
+              var stBadge = rk.status === 'ปิดความเสี่ยงแล้ว' ? 'badge-ok' : 'badge-warn';
               return (
-                '<tr>' +
-                '<td style="text-align:center;"><span class="badge ' + pBadge + '">' + esc(rk.pillar) + '</span></td>' +
+                '<tr class="' + (rk.status !== 'ปิดความเสี่ยงแล้ว' ? 'row-warn' : '') + '">' +
+                '<td style="text-align:center;"><span class="badge badge-info">' + esc(rk.pillar) + '</span></td>' +
                 '<td style="text-align:center;"><span class="pdca-stage-badge pdca-' + esc(rk.stage) + '">' + esc(rk.stage) + '</span></td>' +
-                '<td><input type="text" style="font-weight:700;" value="' + esc(rk.title) + '" onchange="updatePdcaRisk(' + idx + ', \'title\', this.value)" /></td>' +
+                '<td><input type="text" style="font-weight:600;" value="' + esc(rk.title) + '" onchange="updatePdcaRisk(' + idx + ', \'title\', this.value)" /></td>' +
                 '<td><input type="text" value="' + esc(rk.owner) + '" onchange="updatePdcaRisk(' + idx + ', \'owner\', this.value)" /></td>' +
                 '<td><input type="text" style="text-align:center;" value="' + esc(rk.due) + '" onchange="updatePdcaRisk(' + idx + ', \'due\', this.value)" /></td>' +
                 '<td><select onchange="updatePdcaRisk(' + idx + ', \'status\', this.value)">' +
@@ -4711,9 +4833,9 @@
         }
       }
 
-      function updatePdcaProcess(idx, key, val) {
+      function togglePdcaHitl(idx, checked) {
         if (!state.pdca.processes[idx]) return;
-        state.pdca.processes[idx][key] = val;
+        state.pdca.processes[idx].hitlConfirmed = Boolean(checked);
         persistState();
         renderPdcaPanel();
       }
@@ -4750,164 +4872,150 @@
         renderPdcaPanel();
       }
 
-      function copyPdcaExecutiveLine() {
-        var m = computeLiveTcqMetrics();
-        var msg =
-          '📊 สรุปผู้บริหาร PDCA & Time-Cost-Quality\n' +
-          'โครงการ: ' + (state.daily.project || 'โครงการบ้านแจ่มจันทร์ เรสซิเดนซ์') + ' (' + (state.daily.date || '') + ')\n' +
-          '⏱️ TIME: คืบหน้าเฉลี่ย ' + m.avgProgress + '% | RFA ล่าช้า ' + m.delayedRfaCount + ' ฉบับ\n' +
-          '💰 COST: งบ BOQ คงเหลือ ฿' + fmtMoney(m.remainingBudget) + ' | ส่วนต่างจัดซื้อ ' + (m.budgetVariance >= 0 ? '+' : '-') + '฿' + fmtMoney(Math.abs(m.budgetVariance)) + '\n' +
-          '🛡️ QUALITY: ผ่านเกณฑ์ QC ' + m.qcPassRate + '% | NCR คงค้าง ' + m.openNcrCount + ' ใบ\n' +
-          '📌 แผนนำเสนอรวม: 526 รายการ (Shop 307 / Material 210 / RFI 9)';
-        copyTextSafe(msg);
-        showBanner('คัดลอกสรุปผู้บริหาร PDCA สำหรับส่ง LINE เรียบร้อยแล้ว', '📲', false);
-      }
-
       /* ===================================================================
-         TAB 6: MULTI-BUILDING SHOP / MATERIAL / RFI SCHEDULE (526 ITEMS)
+         TAB 6: MASTER SHOP / MATERIAL / RFI SCHEDULE (526 ITEMS)
          =================================================================== */
-      function setPlanFilter(type, val) {
-        if (type === 'cat') state.plan.filterCat = val;
-        else if (type === 'bldg') state.plan.filterBldg = val;
-        else if (type === 'sheet') state.plan.filterSheet = val;
-        persistState();
-        renderPlanPanel();
-      }
-
       function renderPlanPanel() {
-        var ms = state.plan.masterSummary;
+        var sum = state.plan.masterSummary || {
+          totalAll: 526,
+          shopTotal: 307,
+          matTotal: 210,
+          rfiTotal: 9,
+          bldgCounts: { 'หลัง A1': 93, 'หลัง A2': 92, 'หลัง B': 92, 'STR/รวมหมวด': 249 },
+        };
+
         var kpiEl = document.getElementById('plan-kpi-strip');
         if (kpiEl) {
           kpiEl.innerHTML =
-            '<div class="kpi-box"><div class="kpi-label">แผนนำเสนอรวมทั้งหมด</div><div class="kpi-val">' + ms.totalAll + ' รายการ</div><div class="kpi-sub">Shop ' + ms.shopTotal + ' • MAT ' + ms.matTotal + ' • RFI ' + ms.rfiTotal + '</div></div>' +
-            '<div class="kpi-box gold"><div class="kpi-label">หลัง A1</div><div class="kpi-val">' + ms.bldgCounts['หลัง A1'] + ' รายการ</div><div class="kpi-sub">Shop-SN / AR / EE / MAT</div></div>' +
-            '<div class="kpi-box gold"><div class="kpi-label">หลัง A2</div><div class="kpi-val">' + ms.bldgCounts['หลัง A2'] + ' รายการ</div><div class="kpi-sub">Shop-SN / AR / EE / MAT</div></div>' +
-            '<div class="kpi-box gold"><div class="kpi-label">หลัง B</div><div class="kpi-val">' + ms.bldgCounts['หลัง B'] + ' รายการ</div><div class="kpi-sub">Shop-SN / AR / EE / MAT</div></div>' +
-            '<div class="kpi-box emerald"><div class="kpi-label">STR / รวมหมวด</div><div class="kpi-val">' + ms.bldgCounts['STR/รวมหมวด'] + ' รายการ</div><div class="kpi-sub">โครงสร้าง / วัสดุกลาง / RFI 9</div></div>';
+            '<div class="kpi-box"><div class="kpi-label">แผนรวมทั้งหมด (526 รายการ)</div><div class="kpi-val">' + sum.totalAll + '</div><div class="kpi-sub">Shop ' + sum.shopTotal + ' • Mat ' + sum.matTotal + ' • RFI ' + sum.rfiTotal + '</div></div>' +
+            '<div class="kpi-box gold"><div class="kpi-label">หลัง A1 (Shop / Mat / RFI)</div><div class="kpi-val" style="color:#b45309;">' + (sum.bldgCounts['หลัง A1'] || 93) + '</div><div class="kpi-sub">รายการตามแผนรายหลัง</div></div>' +
+            '<div class="kpi-box gold"><div class="kpi-label">หลัง A2 (Shop / Mat / RFI)</div><div class="kpi-val" style="color:#b45309;">' + (sum.bldgCounts['หลัง A2'] || 92) + '</div><div class="kpi-sub">รายการตามแผนรายหลัง</div></div>' +
+            '<div class="kpi-box gold"><div class="kpi-label">หลัง B (Shop / Mat / RFI)</div><div class="kpi-val" style="color:#b45309;">' + (sum.bldgCounts['หลัง B'] || 92) + '</div><div class="kpi-sub">รายการตามแผนรายหลัง</div></div>' +
+            '<div class="kpi-box emerald"><div class="kpi-label">STR / รวมหมวดโครงการ</div><div class="kpi-val" style="color:#047857;">' + (sum.bldgCounts['STR/รวมหมวด'] || 249) + '</div><div class="kpi-sub">โครงสร้าง &amp; ส่วนกลางรวมหมวด</div></div>';
         }
 
-        // Category chips
-        var catChipsEl = document.getElementById('plan-cat-chips');
-        if (catChipsEl) {
-          var cats = [
-            { val: 'ALL', label: 'ทั้งหมด (All)' },
-            { val: 'SN', label: 'SN' },
-            { val: 'EE', label: 'EE' },
-            { val: 'AR', label: 'AR' },
-            { val: 'STR', label: 'STR' },
-            { val: 'RFI', label: 'RFI' },
-          ];
-          catChipsEl.innerHTML = cats
+        var cats = ['ALL', 'SN', 'EE', 'AR', 'STR', 'RFI'];
+        var catChips = document.getElementById('plan-cat-chips');
+        if (catChips) {
+          catChips.innerHTML = cats
             .map(function (c) {
-              var active = state.plan.filterCat === c.val;
-              return '<button type="button" class="chip-btn' + (active ? ' active' : '') + '" onclick="setPlanFilter(\'cat\', \'' + esc(c.val) + '\')">' + esc(c.label) + '</button>';
+              var active = state.plan.filterCat === c;
+              var label = c === 'ALL' ? 'ทั้งหมด' : c;
+              return '<button type="button" class="chip-btn' + (active ? ' active' : '') + '" onclick="setPlanFilter(\'cat\', \'' + c + '\')">' + label + '</button>';
             })
             .join('');
         }
 
-        // Building chips
-        var bldgChipsEl = document.getElementById('plan-bldg-chips');
-        if (bldgChipsEl) {
-          var bldgs = [
-            { val: 'ALL', label: 'ทุกหลัง (526)' },
-            { val: 'หลัง A1', label: 'หลัง A1 (93)' },
-            { val: 'หลัง A2', label: 'หลัง A2 (92)' },
-            { val: 'หลัง B', label: 'หลัง B (92)' },
-            { val: 'STR/รวมหมวด', label: 'STR/รวมหมวด (249)' },
-          ];
-          bldgChipsEl.innerHTML = bldgs
+        var bldgs = ['ALL', 'หลัง A1', 'หลัง A2', 'หลัง B', 'STR/รวมหมวด'];
+        var bldgChips = document.getElementById('plan-bldg-chips');
+        if (bldgChips) {
+          bldgChips.innerHTML = bldgs
             .map(function (b) {
-              var active = state.plan.filterBldg === b.val;
-              return '<button type="button" class="chip-btn' + (active ? ' active-gold' : '') + '" onclick="setPlanFilter(\'bldg\', \'' + esc(b.val) + '\')">' + esc(b.label) + '</button>';
+              var active = state.plan.filterBldg === b;
+              var label = b === 'ALL' ? 'ทุกหลัง/โซน' : b;
+              return '<button type="button" class="chip-btn' + (active ? ' active-gold' : '') + '" onclick="setPlanFilter(\'bldg\', \'' + b + '\')">' + label + '</button>';
             })
             .join('');
         }
 
-        // Excel Sheet Sub-Tabs
-        var sheetTabsEl = document.getElementById('plan-sheet-tabs');
-        if (sheetTabsEl) {
-          sheetTabsEl.innerHTML = PLAN_SHEET_TABS.map(function (sh) {
-            var active = state.plan.filterSheet === sh;
-            return '<button type="button" class="chip-btn' + (active ? ' active' : '') + '" onclick="setPlanFilter(\'sheet\', \'' + esc(sh) + '\')">' + (sh === 'ALL' ? 'ทุกชีต Excel' : esc(sh)) + '</button>';
-          }).join('');
+        var sheetTabs = document.getElementById('plan-sheet-tabs');
+        if (sheetTabs) {
+          sheetTabs.innerHTML = PLAN_SHEET_TABS
+            .map(function (sh) {
+              var active = state.plan.filterSheet === sh;
+              var lbl = sh === 'ALL' ? 'ทุกชีต (All Sheets)' : sh;
+              return '<button type="button" class="chip-btn' + (active ? ' active' : '') + '" onclick="setPlanFilter(\'sheet\', \'' + sh + '\')">' + esc(lbl) + '</button>';
+            })
+            .join('');
         }
 
         var q = (document.getElementById('plan-search').value || '').trim().toLowerCase();
-        var filtered = (state.plan.items || []).filter(function (it) {
+        var list = (state.plan.items || []).filter(function (it) {
           if (state.plan.filterCat !== 'ALL' && it.cat !== state.plan.filterCat) return false;
           if (state.plan.filterBldg !== 'ALL' && it.bldg !== state.plan.filterBldg) return false;
           if (state.plan.filterSheet !== 'ALL' && it.sheet !== state.plan.filterSheet) return false;
-          if (q && (it.sheet + ' ' + it.code + ' ' + it.name + ' ' + it.rfaDocNo).toLowerCase().indexOf(q) < 0) return false;
+          if (q && (it.code + ' ' + it.name + ' ' + it.rfaDocNo + ' ' + it.sheet).toLowerCase().indexOf(q) < 0) return false;
           return true;
         });
 
-        var countEl = document.getElementById('plan-filtered-count');
-        if (countEl) countEl.textContent = String(filtered.length);
+        var kicker = document.getElementById('plan-table-kicker');
+        if (kicker) {
+          kicker.textContent =
+            'ตัวกรอง: หมวด ' + state.plan.filterCat +
+            ' • หลัง ' + state.plan.filterBldg +
+            ' • ชีต ' + state.plan.filterSheet;
+        }
+
+        var cntEl = document.getElementById('plan-filtered-count');
+        if (cntEl) cntEl.textContent = String(list.length);
 
         var tbody = document.getElementById('plan-schedule-tbody');
         if (!tbody) return;
-        if (!filtered.length) {
-          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#64748b;">ไม่พบรายการที่ตรงกับตัวกรองที่เลือก — กด "ทั้งหมด (All)" หรือเพิ่มรายการใหม่ได้เลยครับ</td></tr>';
+
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#64748b;">ไม่พบรายการที่ตรงกับตัวกรอง — กด "+ เพิ่มรายการในแผน" หรืออัปโหลด CSV เพิ่มเติมได้ครับ</td></tr>';
           return;
         }
 
-        tbody.innerHTML = filtered
+        tbody.innerHTML = list
           .map(function (it) {
             var meta = RFA_STATUS_META[it.status] || RFA_STATUS_META['ยังไม่นำส่ง'];
             return (
-              '<tr class="' + (it.status === 'Re' || it.status === 'N' ? 'row-alert' : it.status === 'WA' ? 'row-warn' : '') + '">' +
+              '<tr>' +
               '<td><span class="badge badge-info">' + esc(it.sheet) + '</span></td>' +
               '<td style="text-align:center; font-weight:700;">' + esc(it.cat) + '</td>' +
               '<td>' + esc(it.bldg) + '</td>' +
               '<td><input type="text" style="font-weight:700;" value="' + esc(it.code) + '" onchange="updatePlanItem(\'' + esc(it.id) + '\', \'code\', this.value)" /></td>' +
               '<td><input type="text" value="' + esc(it.name) + '" onchange="updatePlanItem(\'' + esc(it.id) + '\', \'name\', this.value)" /></td>' +
-              '<td><input type="date" value="' + esc(it.planDate || '') + '" onchange="updatePlanItem(\'' + esc(it.id) + '\', \'planDate\', this.value)" /></td>' +
+              '<td><input type="text" style="text-align:center;" value="' + esc(it.planDate || '') + '" onchange="updatePlanItem(\'' + esc(it.id) + '\', \'planDate\', this.value)" /></td>' +
               '<td><select style="font-weight:700;" onchange="updatePlanItem(\'' + esc(it.id) + '\', \'status\', this.value)">' +
               '<option value="ยังไม่นำส่ง"' + (it.status === 'ยังไม่นำส่ง' ? ' selected' : '') + '>ยังไม่นำส่ง</option>' +
-              '<option value="WA"' + (it.status === 'WA' ? ' selected' : '') + '>WA — รอพิจารณา</option>' +
-              '<option value="A"' + (it.status === 'A' ? ' selected' : '') + '>A — อนุมัติตามเสนอ</option>' +
-              '<option value="A/C"' + (it.status === 'A/C' ? ' selected' : '') + '>A/C — อนุมัติมีหมายเหตุ</option>' +
-              '<option value="Re"' + (it.status === 'Re' ? ' selected' : '') + '>Re — แก้ไขส่งใหม่</option>' +
-              '<option value="N"' + (it.status === 'N' ? ' selected' : '') + '>N — ไม่อนุมัติ</option>' +
-              '</select></td>' +
-              '<td><input type="text" placeholder="เลขที่ RFA..." value="' + esc(it.rfaDocNo || '') + '" onchange="updatePlanItem(\'' + esc(it.id) + '\', \'rfaDocNo\', this.value)" /></td>' +
-              '<td class="no-print" style="text-align:center;"><div style="display:flex; gap:4px; justify-content:center;">' +
-              '<button type="button" class="btn btn-navy btn-sm" title="ส่งไปสร้างคำขอ RFA ใน Tab 3" onclick="sendPlanItemToRfa(\'' + esc(it.id) + '\')">→ RFA</button>' +
-              '<button type="button" class="btn btn-emerald btn-sm" title="ส่งไปผูก BOQ ใน Tab 4" onclick="sendPlanItemToBoq(\'' + esc(it.id) + '\')">→ BOQ</button>' +
-              '</div></td>' +
+              '<option value="WA"' + (it.status === 'WA' ? ' selected' : '') + '>WA (รอพิจารณา)</option>' +
+              '<option value="A"' + (it.status === 'A' ? ' selected' : '') + '>A (อนุมัติ)</option>' +
+              '<option value="A/C"' + (it.status === 'A/C' ? ' selected' : '') + '>A/C (อนุมัติมีหมายเหตุ)</option>' +
+              '<option value="Re"' + (it.status === 'Re' ? ' selected' : '') + '>Re (แก้ไข/ส่งใหม่)</option>' +
+              '<option value="N"' + (it.status === 'N' ? ' selected' : '') + '>N (ไม่อนุมัติ)</option>' +
+              '</select> <span class="badge ' + meta.cls + '">' + esc(it.status) + '</span></td>' +
+              '<td><input type="text" value="' + esc(it.rfaDocNo || '') + '" placeholder="เลขที่ RFA..." onchange="updatePlanItem(\'' + esc(it.id) + '\', \'rfaDocNo\', this.value)" /></td>' +
+              '<td class="no-print" style="text-align:center;">' +
+              '<button type="button" class="btn btn-soft-navy btn-sm" onclick="forwardPlanToRfa(\'' + esc(it.id) + '\')">→ RFA</button> ' +
+              '<button type="button" class="btn btn-soft-emerald btn-sm" onclick="forwardPlanToBoq(\'' + esc(it.id) + '\')">→ BOQ</button>' +
+              '</td>' +
               '</tr>'
             );
           })
           .join('');
       }
 
+      function setPlanFilter(kind, val) {
+        if (kind === 'cat') state.plan.filterCat = val;
+        else if (kind === 'bldg') state.plan.filterBldg = val;
+        else if (kind === 'sheet') state.plan.filterSheet = val;
+        persistState();
+        renderPlanPanel();
+      }
+
       function updatePlanItem(id, key, val) {
         var it = (state.plan.items || []).find(function (x) { return x.id === id; });
         if (!it) return;
         it[key] = val;
-        if (key === 'status' && it.rfaDocNo) {
-          var rfaRec = findRfaByDocNo(it.rfaDocNo);
-          if (rfaRec && ['A', 'A/C', 'WA', 'Re', 'N'].indexOf(val) >= 0) {
-            rfaRec.statusCode = val;
-          }
-        }
         persistState();
         renderPlanPanel();
       }
 
       function addPlanScheduleRow() {
+        var sheet = state.plan.filterSheet !== 'ALL' ? state.plan.filterSheet : 'Shop-AR-A1';
         var cat = state.plan.filterCat !== 'ALL' ? state.plan.filterCat : 'AR';
         var bldg = state.plan.filterBldg !== 'ALL' ? state.plan.filterBldg : 'หลัง A1';
-        var sheet = state.plan.filterSheet !== 'ALL' ? state.plan.filterSheet : 'Shop-AR-A1';
         state.plan.items.unshift({
           id: uid('pl'),
           sheet: sheet,
           cat: cat,
           bldg: bldg,
-          type: sheet.indexOf('MAT') === 0 ? 'Material' : sheet.indexOf('RFI') === 0 ? 'RFI' : 'Shop Drawing',
-          code: cat + '-NEW-' + String((state.plan.items || []).length + 1).padStart(3, '0'),
-          name: 'รายการแบบขยาย / วัสดุใหม่ในแผนนำเสนอ',
-          planDate: REF_TODAY_ISO,
+          type: 'Shop Drawing',
+          code: 'NEW-' + String((state.plan.items || []).length + 1).padStart(3, '0'),
+          name: 'รายการแบบ / วัสดุเพิ่มเติมในแผน',
+          planDate: '2026-12-15',
           status: 'ยังไม่นำส่ง',
           rfaDocNo: '',
         });
@@ -4915,121 +5023,117 @@
         renderPlanPanel();
       }
 
-      function sendPlanItemToRfa(id) {
-        var it = (state.plan.items || []).find(function (x) { return x.id === id; });
+      function forwardPlanToRfa(planId) {
+        var it = (state.plan.items || []).find(function (x) { return x.id === planId; });
         if (!it) return;
-        var existing = findRfaByDocNo(it.rfaDocNo);
+        var docNo = it.rfaDocNo || ('AYB-SNK-BBC-RFA-' + it.cat + '-' + it.code);
+        var existing = findRfaByDocNo(docNo);
         if (existing) {
           state.rfa.selectedId = existing.id;
-          switchTab('rfa');
-          showBanner('เปิดเอกสาร RFA ที่ผูกไว้แล้ว: ' + existing.docNo, '📄', false);
-          return;
+        } else {
+          var rec = {
+            id: uid('rfa'),
+            docNo: docNo,
+            category: ['AR', 'STR', 'EE', 'SN', 'RFI'].indexOf(it.cat) >= 0 ? it.cat : 'AR',
+            building: ['หลัง A1', 'หลัง A2', 'หลัง B', 'STR/รวมหมวด'].indexOf(it.bldg) >= 0 ? it.bldg : 'STR/รวมหมวด',
+            type: it.type || 'Shop Drawing',
+            subject: it.name + ' (' + it.code + ')',
+            refDoc: it.code + ' [' + it.sheet + ']',
+            planDate: it.planDate || REF_TODAY_ISO,
+            submitDate: REF_TODAY_ISO,
+            dueDate: '2026-12-14',
+            approveDate: '',
+            statusCode: ['A', 'A/C', 'WA', 'Re', 'N'].indexOf(it.status) >= 0 ? it.status : 'WA',
+            pmName: 'ธีร์ บุญวาสนา (PM)',
+            pmNote: 'สร้างจากแผนนำเสนอแบบ/วัสดุ (Tab 6)',
+            designerName: '',
+            designerNote: '',
+            cmName: '',
+          };
+          state.rfa.records.unshift(rec);
+          state.rfa.selectedId = rec.id;
+          it.rfaDocNo = docNo;
         }
-        var nextNum = String((state.rfa.records || []).length + 40).padStart(3, '0');
-        var docNo = 'AYB-SNK-BBC-RFA-' + it.cat + '-' + nextNum;
-        it.rfaDocNo = docNo;
-        if (it.status === 'ยังไม่นำส่ง') it.status = 'WA';
-
-        var newRfa = {
-          id: uid('rfa'),
-          docNo: docNo,
-          category: it.cat,
-          building: it.bldg,
-          type: it.type || 'Shop Drawing',
-          subject: it.code + ' — ' + it.name,
-          refDoc: it.sheet + ' (' + it.code + ')',
-          planDate: it.planDate || REF_TODAY_ISO,
-          submitDate: REF_TODAY_ISO,
-          dueDate: '2026-12-13',
-          approveDate: '',
-          statusCode: ['A', 'A/C', 'WA', 'Re', 'N'].indexOf(it.status) >= 0 ? it.status : 'WA',
-          pmName: 'ธีร์ บุญวาสนา (PM)',
-          pmNote: 'สร้างจากแผนนำเสนอ Tab 6 (' + it.sheet + ')',
-          designerName: '',
-          designerNote: '',
-          cmName: '',
-        };
-        state.rfa.records.unshift(newRfa);
-        state.rfa.selectedId = newRfa.id;
         persistState();
         switchTab('rfa');
-        showBanner('สร้างคำขอ RFA เลขที่ ' + docNo + ' จากรายการในแผนเรียบร้อยแล้ว', '📄', false);
+        hydrateRfaForm();
+        showBanner('ส่งรายการ ' + it.code + ' ไปยัง Tab 3 (RFA) เรียบร้อยแล้ว', '📄', false);
       }
 
-      function sendPlanItemToBoq(id) {
-        var it = (state.plan.items || []).find(function (x) { return x.id === id; });
+      function forwardPlanToBoq(planId) {
+        var it = (state.plan.items || []).find(function (x) { return x.id === planId; });
         if (!it) return;
         var nextNum = String((state.boq.items || []).length + 1).padStart(3, '0');
         state.boq.items.unshift({
           id: uid('boq'),
           code: 'BOQ-' + it.cat + '-' + nextNum,
-          name: it.code + ' — ' + it.name,
+          name: it.name + ' (' + it.code + ')',
           boqQty: 10,
-          unit: 'ชุด',
-          unitBudget: 1000,
+          unit: 'หน่วย',
+          unitBudget: 500,
           weekPlanQty: 5,
           rfaDocNo: it.rfaDocNo || '',
         });
         persistState();
         switchTab('boq');
-        showBanner('เพิ่มรายการ "' + it.name + '" เข้าสู่ตาราง BOQ ใน Tab 4 เรียบร้อยแล้ว', '💰', false);
+        showBanner('เพิ่มรายการ ' + it.code + ' เข้าสู่บัญชี BOQ (Tab 4) เรียบร้อยแล้ว', '💰', false);
       }
 
       function handlePlanCsvUpload(evt) {
-        var file = evt && evt.target && evt.target.files ? evt.target.files[0] : null;
+        var file = evt && evt.target && evt.target.files && evt.target.files[0];
         if (!file) return;
         var reader = new FileReader();
         reader.onload = function (e) {
-          var text = String((e && e.target && e.target.result) || '').replace(/^\uFEFF/, '');
+          var text = String((e && e.target && e.target.result) || '');
           var lines = text.split(/\r?\n/).filter(function (l) { return l.trim().length > 0; });
           if (lines.length < 2) {
-            showBanner('ไม่พบข้อมูลในไฟล์ CSV/TSV กรุณาตรวจสอบรูปแบบไฟล์ครับ', '⚠️', true);
+            showBanner('ไฟล์ CSV/TSV ไม่มีข้อมูลรายการเพิ่มเติมครับ', '⚠️', true);
             return;
           }
-          var delim = lines[0].indexOf('\t') >= 0 ? '\t' : ',';
+          var sep = lines[0].indexOf('\t') >= 0 ? '\t' : ',';
           var added = 0;
           for (var i = 1; i < lines.length; i++) {
-            var cols = lines[i].split(delim).map(function (c) { return c.replace(/^"|"$/g, '').trim(); });
-            if (cols.length >= 2 && cols[1]) {
-              state.plan.items.unshift({
-                id: uid('pl'),
-                sheet: cols[0] || 'Shop-AR-A1',
-                cat: cols[1] || 'AR',
-                bldg: cols[2] || 'หลัง A1',
-                type: 'Shop Drawing',
-                code: cols[3] || 'IMP-' + i,
-                name: cols[4] || cols[1],
-                planDate: cols[5] || REF_TODAY_ISO,
-                status: cols[6] || 'ยังไม่นำส่ง',
-                rfaDocNo: cols[7] || '',
-              });
-              added++;
-            }
+            var cols = lines[i].split(sep).map(function (c) { return c.replace(/^"|"$/g, '').trim(); });
+            if (!cols[0] && !cols[1]) continue;
+            state.plan.items.unshift({
+              id: uid('pl'),
+              sheet: cols[0] || 'Shop-AR-A1',
+              cat: cols[1] || 'AR',
+              bldg: cols[2] || 'หลัง A1',
+              type: cols[3] || 'Shop Drawing',
+              code: cols[4] || ('IMP-' + (i)),
+              name: cols[5] || cols[0] || 'รายการนำเข้าจาก CSV',
+              planDate: cols[6] || '2026-12-15',
+              status: cols[7] || 'ยังไม่นำส่ง',
+              rfaDocNo: cols[8] || '',
+            });
+            added++;
           }
           persistState();
           renderPlanPanel();
-          showBanner('นำเข้าแผนนำเสนอจากไฟล์ "' + file.name + '" เพิ่มอีก ' + added + ' รายการเรียบร้อยแล้ว', '📤', false);
+          showBanner('นำเข้าแผนจากไฟล์ ' + file.name + ' จำนวน ' + added + ' รายการเรียบร้อยแล้ว', '📤', false);
         };
-        reader.readAsText(file, 'utf-8');
+        reader.readAsText(file, 'UTF-8');
         evt.target.value = '';
       }
 
       function exportPlanCsv() {
-        var rows = [['ชีต Excel', 'หมวด', 'หลัง/โซน', 'รหัสแบบ/วัสดุ', 'รายการ', 'กำหนดส่งแผน', 'สถานะพิจารณา', 'เลขที่ RFA อ้างอิง']];
+        var rows = [['Sheet', 'Category', 'Building', 'Type', 'Code', 'Name', 'PlanDate', 'Status', 'RFA_DocNo']];
         (state.plan.items || []).forEach(function (it) {
-          rows.push([it.sheet, it.cat, it.bldg, it.code, it.name, it.planDate, it.status, it.rfaDocNo || '']);
+          rows.push([it.sheet, it.cat, it.bldg, it.type, it.code, it.name, it.planDate, it.status, it.rfaDocNo]);
         });
-        downloadCsvFile('AYB_Plan_Schedule_526.csv', rows);
-        showBanner('ส่งออกตารางแผนนำเสนอแบบและวัสดุ (CSV) เรียบร้อยแล้ว', '📥', false);
+        downloadCsvRows(rows, 'AYB_BBC_Plan_Schedule_526.csv');
+        showBanner('ส่งออกไฟล์แผนนำเสนอแบบ/วัสดุ (CSV) เรียบร้อยแล้ว', '📥', false);
       }
 
       /* ===================================================================
-         PHOTO ATTACHMENTS, COMPRESSION & LIGHTBOX
+         PHOTO ATTACHMENTS, LIGHTBOX & PER-ROW PHOTO PICKER
          =================================================================== */
-      var pendingRowTarget = { mode: 'daily', refId: null, defaultCaption: '' };
+      var pendingRowPhotoTarget = null;
+      var lightboxState = { section: 'daily', index: 0 };
 
-      function openRowPhotoPicker(mode, refId, defaultCaption) {
-        pendingRowTarget = { mode: mode, refId: refId || null, defaultCaption: defaultCaption || 'รูปภาพประกอบหน้างาน' };
+      function openRowPhotoPicker(section, refId, label) {
+        pendingRowPhotoTarget = { section: section, refId: refId, label: label };
         var inp = document.getElementById('row-photo-input');
         if (inp) {
           inp.value = '';
@@ -5038,101 +5142,102 @@
       }
 
       function onRowPhotoSelected(evt) {
-        onPhotoFilesSelected(evt, pendingRowTarget.mode, pendingRowTarget.refId, pendingRowTarget.defaultCaption);
+        var target = pendingRowPhotoTarget;
+        pendingRowPhotoTarget = null;
+        if (!target) return;
+        onPhotoFilesSelected(evt, target.section, target.refId, target.label);
       }
 
-      function compressImageFile(file) {
-        return new Promise(function (resolve, reject) {
+      function onPhotoFilesSelected(evt, section, refId, defaultCaption) {
+        var files = evt && evt.target && evt.target.files ? Array.prototype.slice.call(evt.target.files) : [];
+        if (!files.length) return;
+
+        var bucket = section === 'qc' ? state.qc.photos : state.daily.photos;
+        if (!Array.isArray(bucket)) bucket = [];
+
+        var done = 0;
+        files.forEach(function (file) {
           var reader = new FileReader();
-          reader.onerror = function () { reject(new Error('read error')); };
           reader.onload = function (e) {
-            var img = new Image();
-            img.onerror = function () { reject(new Error('image error')); };
-            img.onload = function () {
-              var maxDim = 960;
-              var w = img.width || 800;
-              var h = img.height || 600;
-              if (w > maxDim || h > maxDim) {
-                if (w >= h) {
-                  h = Math.round((h * maxDim) / w);
-                  w = maxDim;
+            compressImageDataUrl(String((e && e.target && e.target.result) || ''), 1024, 0.78, function (compressedUrl) {
+              bucket.push({
+                id: uid('ph'),
+                refId: refId || '',
+                caption: defaultCaption || file.name,
+                dataUrl: compressedUrl,
+              });
+              done++;
+              if (done === files.length) {
+                if (section === 'qc') {
+                  state.qc.photos = bucket;
+                  persistState();
+                  renderQcPanel();
                 } else {
-                  w = Math.round((w * maxDim) / h);
-                  h = maxDim;
+                  state.daily.photos = bucket;
+                  renderDailySheet();
                 }
+                showBanner('แนบรูปภาพจำนวน ' + done + ' รูปเรียบร้อยแล้ว', '📷', false);
               }
-              var canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
-              var ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, w, h);
-              resolve(canvas.toDataURL('image/jpeg', 0.78));
-            };
-            img.src = e.target.result;
+            });
           };
           reader.readAsDataURL(file);
         });
-      }
-
-      function onPhotoFilesSelected(evt, mode, refId, defaultCaption) {
-        var files = evt && evt.target && evt.target.files ? Array.prototype.slice.call(evt.target.files) : [];
-        if (!files.length) return;
-        Promise.all(
-          files.map(function (f) {
-            return compressImageFile(f).then(function (dataUrl) {
-              return {
-                id: uid('ph'),
-                refId: refId || null,
-                caption: defaultCaption || f.name.replace(/\.[^.]+$/, ''),
-                time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
-                dataUrl: dataUrl,
-              };
-            });
-          })
-        )
-          .then(function (added) {
-            if (mode === 'qc') {
-              state.qc.photos = (state.qc.photos || []).concat(added);
-              persistState();
-              renderQcPanel();
-            } else {
-              state.daily.photos = (state.daily.photos || []).concat(added);
-              persistState();
-              renderCompanyWorkEditor();
-              renderSubWorkEditor();
-              renderDailySheet();
-            }
-            showBanner('แนบรูปภาพประกอบเรียบร้อยแล้ว (' + added.length + ' รูป)', '📷', false);
-          })
-          .catch(function () {
-            showBanner('ไม่สามารถอ่านไฟล์รูปภาพได้ กรุณาลองใหม่อีกครั้งครับ', '⚠️', true);
-          });
         evt.target.value = '';
       }
 
-      function renderPhotoGalleries(mode) {
-        var list = mode === 'qc' ? state.qc.photos || [] : state.daily.photos || [];
-        var galEl = document.getElementById(mode === 'qc' ? 'qc-photo-gallery' : 'daily-photo-gallery');
-        var countEl = document.getElementById(mode === 'qc' ? 'qc-photo-count' : 'daily-photo-count');
-        if (countEl) countEl.textContent = String(list.length);
+      function compressImageDataUrl(dataUrl, maxDim, quality, cb) {
+        try {
+          var img = new Image();
+          img.onload = function () {
+            var w = img.width || 800;
+            var h = img.height || 600;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            cb(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = function () {
+            cb(dataUrl);
+          };
+          img.src = dataUrl;
+        } catch (_) {
+          cb(dataUrl);
+        }
+      }
+
+      function renderPhotoGalleries(section) {
+        var photos = section === 'qc' ? (state.qc.photos || []) : (state.daily.photos || []);
+        var countEl = document.getElementById(section + '-photo-count');
+        var galEl = document.getElementById(section + '-photo-gallery');
+        if (countEl) countEl.textContent = String(photos.length);
         if (!galEl) return;
 
-        if (!list.length) {
-          galEl.innerHTML = '<div class="empty-photo" style="grid-column:1/-1;">ยังไม่มีรูปภาพประกอบ — กดปุ่มอัปโหลดรูปด้านบน (รูปในรายงานประจำวันจะแยกพิมพ์ลงหน้าที่ 2 อัตโนมัติ)</div>';
+        if (!photos.length) {
+          galEl.innerHTML = '<div class="empty-photo">ยังไม่มีรูปภาพแนบ — กดปุ่มถ่ายรูปหรืออัปโหลดรูปจากเครื่องได้เลยครับ</div>';
           return;
         }
 
-        galEl.innerHTML = list
+        galEl.innerHTML = photos
           .map(function (p, idx) {
             return (
               '<div class="photo-card">' +
-              '<div class="photo-thumb-wrap" onclick="openLightbox(\'' + mode + '\', ' + idx + ')">' +
+              '<div class="photo-thumb-wrap" onclick="openLightbox(\'' + section + '\', ' + idx + ')">' +
               '<img src="' + p.dataUrl + '" alt="' + esc(p.caption) + '" />' +
-              '<button type="button" class="photo-del-btn" onclick="event.stopPropagation(); deletePhoto(\'' + mode + '\', ' + idx + ')">✕</button>' +
+              '<button type="button" class="photo-del-btn" title="ลบรูป" onclick="event.stopPropagation(); deletePhoto(\'' + section + '\', ' + idx + ')">✕</button>' +
               '</div>' +
               '<div class="photo-body">' +
-              '<span style="font-size:11px; color:#64748b;">รูปที่ ' + (idx + 1) + ' • เวลา ' + esc(p.time || '-') + '</span>' +
-              '<input type="text" value="' + esc(p.caption) + '" onchange="updatePhotoCaption(\'' + mode + '\', ' + idx + ', this.value)" />' +
+              '<input type="text" value="' + esc(p.caption || '') + '" placeholder="คำอธิบายรูปภาพ..." onchange="updatePhotoCaption(\'' + section + '\', ' + idx + ', this.value)" />' +
               '</div>' +
               '</div>'
             );
@@ -5140,36 +5245,38 @@
           .join('');
       }
 
-      function updatePhotoCaption(mode, idx, val) {
-        var list = mode === 'qc' ? state.qc.photos : state.daily.photos;
-        if (!list || !list[idx]) return;
-        list[idx].caption = val;
+      function updatePhotoCaption(section, idx, val) {
+        var photos = section === 'qc' ? state.qc.photos : state.daily.photos;
+        if (!photos[idx]) return;
+        photos[idx].caption = val;
         persistState();
-        if (mode === 'daily') renderDailyPage2Photos();
+        if (section === 'daily') renderDailyPage2Photos();
       }
 
-      function deletePhoto(mode, idx) {
-        if (mode === 'qc') {
-          state.qc.photos.splice(idx, 1);
-          persistState();
-          renderQcPanel();
-        } else {
-          state.daily.photos.splice(idx, 1);
-          persistState();
-          renderCompanyWorkEditor();
-          renderSubWorkEditor();
-          renderDailySheet();
-        }
+      function deletePhoto(section, idx) {
+        var photos = section === 'qc' ? state.qc.photos : state.daily.photos;
+        photos.splice(idx, 1);
+        persistState();
+        if (section === 'qc') renderQcPanel();
+        else renderDailySheet();
       }
 
-      function openLightbox(mode, idx) {
-        var list = mode === 'qc' ? state.qc.photos || [] : state.daily.photos || [];
-        var p = list[idx];
+      function openLightbox(section, idx) {
+        var photos = section === 'qc' ? (state.qc.photos || []) : (state.daily.photos || []);
+        var p = photos[idx];
         if (!p) return;
-        document.getElementById('lightbox-title').textContent = 'รูปที่ ' + (idx + 1) + ': ' + (p.caption || 'รูปภาพหน้างาน');
+        lightboxState = { section: section, index: idx };
         document.getElementById('lightbox-img').src = p.dataUrl;
-        document.getElementById('lightbox-meta').textContent = 'โครงการ: ' + (state.daily.project || '') + ' • บันทึกเวลา ' + (p.time || '-');
+        document.getElementById('lightbox-title').textContent = 'รูปที่ ' + (idx + 1) + ' / ' + photos.length + ' — ' + (p.caption || '');
+        document.getElementById('lightbox-meta').textContent = section === 'qc' ? 'หลักฐานตรวจคุณภาพ QC' : 'เอกสารแนบหน้า 2 รายงาน FM-42-COR Rev.1';
         document.getElementById('photo-lightbox').classList.remove('hidden');
+      }
+
+      function stepLightbox(delta) {
+        var photos = lightboxState.section === 'qc' ? (state.qc.photos || []) : (state.daily.photos || []);
+        if (!photos.length) return;
+        var nextIdx = (lightboxState.index + delta + photos.length) % photos.length;
+        openLightbox(lightboxState.section, nextIdx);
       }
 
       function closeLightbox(evt) {
@@ -5178,9 +5285,25 @@
       }
 
       /* ===================================================================
-         CLIPBOARD LINE SUMMARY & CSV EXPORT
+         LINE SUMMARY COPY & CSV EXPORT
          =================================================================== */
-      function copyTextSafe(text) {
+      function copyTextSafe(text, successMsg) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              showBanner(successMsg, '📲', false);
+            }, function () {
+              fallbackCopy(text, successMsg);
+            });
+          } else {
+            fallbackCopy(text, successMsg);
+          }
+        } catch (_) {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
         try {
           var ta = document.createElement('textarea');
           ta.value = text;
@@ -5190,76 +5313,61 @@
           ta.select();
           document.execCommand('copy');
           document.body.removeChild(ta);
-        } catch (_) {}
+          showBanner(successMsg, '📲', false);
+        } catch (_) {
+          showBanner('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกข้อความจากหน้าจอครับ', '⚠️', true);
+        }
       }
 
       function copyLineSummary() {
-        var t = state.activeTab;
-        if (t === 'pdca') {
-          copyPdcaExecutiveLine();
-          return;
-        }
+        syncDailyInputsToState();
         var d = state.daily;
         var totalStaff = Number(d.staffCompany || 0) + Number(d.staffSub || 0);
-        var msg = '';
+        var cwLines = (d.companyWorks || []).map(function (c, i) {
+          return '  ' + (i + 1) + '. ' + c.task + ' (' + Number(c.pct || 0) + '%, ' + Number(c.workers || 0) + ' คน)';
+        }).join('\n');
+        var swLines = (d.subWorks || []).map(function (s, i) {
+          return '  ' + (i + 1) + '. ' + s.task + ' (' + Number(s.pct || 0) + '%, ' + Number(s.workers || 0) + ' คน)';
+        }).join('\n');
+        var ndLines = (d.nextDay || []).map(function (n, i) {
+          return '  ' + (i + 1) + '. ' + n.task + (n.area ? ' [' + n.area + ']' : '');
+        }).join('\n');
 
-        if (t === 'qc') {
-          var openNcrs = (state.qc.ncr || []).filter(function (n) { return n.status !== 'แก้ไขผ่านแล้ว'; });
-          msg =
-            '🛡️ สรุปตรวจคุณภาพ QC (ISO 9001)\n' +
-            'โครงการ: ' + d.project + ' | วันที่: ' + d.date + '\n' +
-            'ใบแก้ไข NCR คงค้าง: ' + openNcrs.length + ' รายการ\n' +
-            openNcrs.map(function (n, i) { return (i + 1) + '. [' + n.ncrNo + '] ' + n.detail + ' (' + n.status + ')'; }).join('\n');
-        } else if (t === 'rfa') {
-          var rec = getSelectedRfaRecord();
-          msg =
-            '📄 สรุปสถานะขออนุมัติ RFA (FM-44-COR Rev.02)\n' +
-            'เลขที่: ' + (rec ? rec.docNo : '-') + '\n' +
-            'รายการ: ' + (rec ? rec.subject : '-') + '\n' +
-            'สถานะ: ' + (rec ? (RFA_STATUS_META[rec.statusCode] || { label: rec.statusCode }).label : '-');
-        } else if (t === 'boq') {
-          var m = computeLiveTcqMetrics();
-          msg =
-            '💰 สรุปงบประมาณจัดซื้อ & BOQ Gate\n' +
-            'โครงการ: ' + d.project + '\n' +
-            'งบ BOQ ตั้งต้น: ฿' + fmtMoney(m.totalBoqBudget) + ' | สั่งซื้อสะสม: ฿' + fmtMoney(m.totalCommitted) + '\n' +
-            'งบคงเหลือ: ฿' + fmtMoney(m.remainingBudget) + ' | รายการรอ RFA อนุมัติ: ' + m.blockedBoqCount + ' รายการ';
-        } else if (t === 'plan') {
-          msg =
-            '📐 สรุปแผนนำเสนอแบบและวัสดุรายหลัง\n' +
-            'โครงการ: ' + d.project + '\n' +
-            'รวมทั้งหมด: 526 รายการ (Shop 307 / Material 210 / RFI 9)\n' +
-            'แยกตามหลัง: หลัง A1 (93) • หลัง A2 (92) • หลัง B (92) • STR/รวมหมวด (249)';
-        } else {
-          msg =
-            '📋 รายงานประจำวัน (FM-42-COR Rev.1)\n' +
-            'โครงการ: ' + d.project + ' (' + d.docNo + ')\n' +
-            'วันที่: ' + d.date + ' | กำลังคนรวม: ' + totalStaff + ' คน (บริษัท ' + d.staffCompany + ' + ผรม.ช่วง ' + d.staffSub + ')\n' +
-            '🔹 งานบริษัทฯ:\n' +
-            (d.companyWorks || []).map(function (w, i) { return (i + 1) + '. ' + w.task + ' [' + w.zone + '] — ' + w.pct + '%'; }).join('\n') +
-            '\n🔸 งานผู้รับเหมาช่วง:\n' +
-            (d.subWorks || []).map(function (w, i) { return (i + 1) + '. ' + w.task + ' [' + w.zone + '] — ' + w.pct + '%'; }).join('\n') +
-            '\n📅 แผนงานวันพรุ่งนี้ (' + d.nextDate + '):\n' +
-            (d.nextDay || []).map(function (n, i) { return (i + 1) + '. ' + n.task + ' (' + n.area + ')'; }).join('\n');
-        }
+        var msg =
+          '📋 รายงานประจำวัน (' + (d.docNo || 'FM-42-COR Rev.1') + ')\n' +
+          'โครงการ: ' + (d.project || '') + '\n' +
+          'วันที่: ' + (d.date || '') + ' | อากาศ: เช้า ' + d.w1 + '/' + d.s1 + ', บ่าย ' + d.w2 + '/' + d.s2 + '\n' +
+          'กำลังคนรวม: ' + totalStaff + ' คน (บริษัท ' + d.staffCompany + ' + ผรม.ช่วง ' + d.staffSub + ')\n' +
+          '• งานบริษัทฯ:\n' + cwLines + '\n' +
+          '• งานผู้รับเหมาช่วง:\n' + swLines + '\n' +
+          '• แผนพรุ่งนี้ (' + (d.nextDate || '') + '):\n' + ndLines;
 
-        copyTextSafe(msg);
-        showBanner('คัดลอกข้อความสรุปสำหรับส่ง LINE เรียบร้อยแล้ว', '📲', false);
+        copyTextSafe(msg, 'คัดลอกสรุปรายงานประจำวันสำหรับส่ง LINE เรียบร้อยแล้ว');
       }
 
-      function downloadCsvFile(filename, rows) {
-        var csv =
-          '\uFEFF' +
-          rows
-            .map(function (r) {
-              return r
-                .map(function (c) {
-                  return '"' + String(c === undefined || c === null ? '' : c).replace(/"/g, '""') + '"';
-                })
-                .join(',');
-            })
-            .join('\n');
-        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      function copyPdcaExecutiveLine() {
+        var m = computeLiveTcqMetrics();
+        var msg =
+          '📊 สรุปผู้บริหาร PDCA & Time-Cost-Quality\n' +
+          'โครงการ: ' + (state.daily.project || 'โครงการบ้านแจ่มจันทร์ เรสซิเดนซ์') + '\n' +
+          '⏱️ TIME: ความคืบหน้าเฉลี่ย ' + m.avgProgress + '% | RFA ล่าช้า ' + m.delayedRfaCount + ' ฉบับ\n' +
+          '💰 COST: งบ BOQ คงเหลือ ฿' + fmtMoney(m.remainingBudget) + ' | ส่วนต่างจัดซื้อ ' + (m.budgetVariance >= 0 ? '+' : '-') + '฿' + fmtMoney(Math.abs(m.budgetVariance)) + '\n' +
+          '🛡️ QUALITY: ผ่านเกณฑ์ QC ' + m.qcPassRate + '% | NCR คงค้าง ' + m.openNcrCount + ' รายการ';
+        copyTextSafe(msg, 'คัดลอกสรุปผู้บริหาร PDCA ส่ง LINE เรียบร้อยแล้ว');
+      }
+
+      function downloadCsvRows(rows, filename) {
+        var csv = rows
+          .map(function (r) {
+            return r
+              .map(function (cell) {
+                var s = String(cell === undefined || cell === null ? '' : cell).replace(/"/g, '""');
+                return '"' + s + '"';
+              })
+              .join(',');
+          })
+          .join('\n');
+        var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url;
@@ -5267,60 +5375,32 @@
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
       }
 
       function exportCsv() {
-        var t = state.activeTab;
-        if (t === 'plan') {
-          exportPlanCsv();
-          return;
-        }
-        if (t === 'boq') {
-          var boqRows = [['เลขที่ PO', 'รหัส BOQ', 'รายการวัสดุ', 'ร้านค้า', 'อ้างอิง RFA', 'จำนวนสั่ง', 'ราคาซื้อจริง', 'ยอดรวม', 'สถานะ']];
-          (state.boq.orders || []).forEach(function (o) {
-            boqRows.push([o.poNo, o.boqCode, o.itemName, o.supplier, o.rfaDocNo, o.qty, o.actualPrice, (Number(o.qty) || 0) * (Number(o.actualPrice) || 0), o.status]);
-          });
-          downloadCsvFile('AYB_BOQ_PO_Ledger.csv', boqRows);
-          showBanner('ส่งออกทะเบียนจัดซื้อ BOQ / PO (CSV) เรียบร้อยแล้ว', '📥', false);
-          return;
-        }
-        if (t === 'rfa') {
-          var rfaRows = [['เลขที่ RFA', 'หมวด', 'หลัง/โซน', 'ประเภท', 'รายการขออนุมัติ', 'วันยื่นจริง', 'กำหนดรู้ผล', 'สถานะ']];
-          (state.rfa.records || []).forEach(function (r) {
-            rfaRows.push([r.docNo, r.category, r.building, r.type, r.subject, r.submitDate, r.dueDate, r.statusCode]);
-          });
-          downloadCsvFile('AYB_RFA_Register.csv', rfaRows);
-          showBanner('ส่งออกทะเบียน RFA (CSV) เรียบร้อยแล้ว', '📥', false);
-          return;
-        }
-        if (t === 'qc') {
-          var qcRows = [['หมวด', 'หลัง/โซน', 'รอบตรวจ', 'หัวข้อตรวจ', 'เกณฑ์มาตรฐาน', 'สถานะ', 'หมายเหตุ']];
-          (state.qc.items || []).forEach(function (it) {
-            qcRows.push([it.cat, it.bldg, it.round, it.topic, it.criteria, it.status, it.note]);
-          });
-          downloadCsvFile('AYB_QC_Checklist.csv', qcRows);
-          showBanner('ส่งออกรายงานตรวจคุณภาพ QC (CSV) เรียบร้อยแล้ว', '📥', false);
-          return;
-        }
-
+        syncDailyInputsToState();
         var d = state.daily;
-        var dailyRows = [['กลุ่มงาน', 'ลำดับ', 'รายการงาน', 'โซน/หลัง', 'ความคืบหน้า %', 'หมายเหตุ']];
-        (d.companyWorks || []).forEach(function (w, i) {
-          dailyRows.push(['งานบริษัทฯ', i + 1, w.task, w.zone, w.pct, w.note]);
+        var rows = [
+          ['Category', 'Seq', 'Task', 'Qty', 'Unit', 'ACT_%', 'Cum_%', 'Workers', 'Tool_or_Material', 'Note'],
+        ];
+        (d.companyWorks || []).forEach(function (c, i) {
+          rows.push(['CompanyWork', i + 1, c.task, c.qty, c.unit, c.act, c.pct, c.workers, c.tool, c.note]);
         });
-        (d.subWorks || []).forEach(function (w, i) {
-          dailyRows.push(['งานผู้รับเหมาช่วง', i + 1, w.task, w.zone, w.pct, w.note]);
+        (d.subWorks || []).forEach(function (s, i) {
+          rows.push(['SubContractorWork', i + 1, s.task, s.qty, s.unit, s.act, s.pct, s.workers, s.mat, s.note]);
         });
         (d.nextDay || []).forEach(function (n, i) {
-          dailyRows.push(['แผนวันรุ่งขึ้น', i + 1, n.task, n.area, '', n.owner]);
+          rows.push(['NextDayPlan', i + 1, n.task, '', '', '', '', '', n.area, n.owner]);
         });
-        downloadCsvFile('AYB_Daily_Report_' + (d.docNo || 'FM42') + '.csv', dailyRows);
-        showBanner('ส่งออกรายงานประจำวัน FM-42-COR (CSV) เรียบร้อยแล้ว', '📥', false);
+        downloadCsvRows(rows, (d.docNo || 'FM-42-COR') + '_Daily_Report.csv');
+        showBanner('ส่งออกไฟล์ CSV รายงานประจำวันเรียบร้อยแล้ว', '📥', false);
       }
 
       /* ===================================================================
-         INITIALIZATION & HYDRATION
+         HYDRATE ALL FORMS & INITIALIZE APPLICATION
          =================================================================== */
       function hydrateDaily() {
         var d = state.daily;
@@ -5347,114 +5427,118 @@
         renderCompanyWorkEditor();
         renderSubWorkEditor();
         renderNextDayEditor();
-        renderDailySavedList();
         resizeSignatureCanvases();
         renderDailySheet();
+        renderDailySavedList();
       }
 
       function hydrateAll() {
         hydrateDaily();
+        document.getElementById('qc-inspector-name').value = state.qc.inspector || 'วิศวกรโครงการ (AYB QC)';
         hydrateRfaForm();
         renderQcPanel();
         renderRfaPanel();
         renderBoqPanel();
         renderPdcaPanel();
         renderPlanPanel();
-        switchTab(state.activeTab || 'daily');
+
+        var validTabs = ['daily', 'qc', 'rfa', 'boq', 'pdca', 'plan'];
+        var startTab = validTabs.indexOf(state.activeTab) >= 0 ? state.activeTab : 'daily';
+        switchTab(startTab);
       }
 
-      /* Expose functions globally for inline HTML handlers */
+      /* Expose handlers to inline HTML attributes */
       window.switchTab = switchTab;
       window.hideBanner = hideBanner;
       window.resetDemoData = resetDemoData;
       window.toggleSpeech = toggleSpeech;
       window.clearTranscript = clearTranscript;
-      window.simulateDailyVoice = simulateDailyVoice;
-      window.parseDailyVoice = parseDailyVoice;
       window.setDocCopyType = setDocCopyType;
       window.setWorkTimeType = setWorkTimeType;
-      window.renderDailySheet = renderDailySheet;
+      window.simulateDailyVoice = simulateDailyVoice;
+      window.parseDailyVoice = parseDailyVoice;
+      window.updateCompanyWork = updateCompanyWork;
       window.addCompanyWorkRow = addCompanyWorkRow;
       window.quickAddCompanyWork = quickAddCompanyWork;
-      window.updateCompanyWork = updateCompanyWork;
       window.deleteCompanyWork = deleteCompanyWork;
+      window.updateSubWork = updateSubWork;
       window.addSubWorkRow = addSubWorkRow;
       window.quickAddSubWork = quickAddSubWork;
-      window.updateSubWork = updateSubWork;
       window.deleteSubWork = deleteSubWork;
+      window.updateNextDay = updateNextDay;
       window.addNextDayRow = addNextDayRow;
       window.quickAddNextDay = quickAddNextDay;
-      window.updateNextDay = updateNextDay;
       window.deleteNextDay = deleteNextDay;
       window.setInteractivePct = setInteractivePct;
+      window.renderDailySheet = renderDailySheet;
       window.clearSignature = clearSignature;
       window.saveCurrentSnapshot = saveCurrentSnapshot;
       window.loadDailySnapshot = loadDailySnapshot;
       window.deleteDailySnapshot = deleteDailySnapshot;
-
       window.renderQcPanel = renderQcPanel;
-      window.simulateQcVoice = simulateQcVoice;
-      window.parseQcVoice = parseQcVoice;
+      window.updateQcItem = updateQcItem;
       window.addQcChecklistItem = addQcChecklistItem;
       window.quickAddQcChecklistItem = quickAddQcChecklistItem;
-      window.updateQcItem = updateQcItem;
       window.deleteQcItem = deleteQcItem;
-      window.addManualNcr = addManualNcr;
       window.updateNcrRow = updateNcrRow;
+      window.addManualNcr = addManualNcr;
       window.deleteNcrRow = deleteNcrRow;
-
+      window.simulateQcVoice = simulateQcVoice;
+      window.parseQcVoice = parseQcVoice;
+      window.selectRfaRecord = selectRfaRecord;
+      window.saveRfaFormLive = saveRfaFormLive;
+      window.createNewRfaForm = createNewRfaForm;
+      window.deleteRfaRecord = deleteRfaRecord;
       window.renderRfaPanel = renderRfaPanel;
       window.simulateRfaVoice = simulateRfaVoice;
       window.parseRfaVoice = parseRfaVoice;
-      window.createNewRfaForm = createNewRfaForm;
-      window.selectRfaRecord = selectRfaRecord;
-      window.saveRfaFormLive = saveRfaFormLive;
-      window.deleteRfaRecord = deleteRfaRecord;
-
-      window.renderBoqPanel = renderBoqPanel;
+      window.updateBoqItem = updateBoqItem;
       window.addBoqRow = addBoqRow;
       window.quickAddBoqRow = quickAddBoqRow;
-      window.updateBoqItem = updateBoqItem;
       window.deleteBoqItem = deleteBoqItem;
       window.evaluatePoGate = evaluatePoGate;
       window.submitPurchaseOrder = submitPurchaseOrder;
       window.updatePoStatus = updatePoStatus;
       window.deletePoOrder = deletePoOrder;
-
-      window.renderPdcaPanel = renderPdcaPanel;
       window.syncPdcaAutoFindings = syncPdcaAutoFindings;
-      window.updatePdcaProcess = updatePdcaProcess;
+      window.togglePdcaHitl = togglePdcaHitl;
       window.quickAddPdcaRisk = quickAddPdcaRisk;
       window.updatePdcaRisk = updatePdcaRisk;
       window.deletePdcaRisk = deletePdcaRisk;
       window.copyPdcaExecutiveLine = copyPdcaExecutiveLine;
-
-      window.renderPlanPanel = renderPlanPanel;
       window.setPlanFilter = setPlanFilter;
       window.updatePlanItem = updatePlanItem;
       window.addPlanScheduleRow = addPlanScheduleRow;
-      window.sendPlanItemToRfa = sendPlanItemToRfa;
-      window.sendPlanItemToBoq = sendPlanItemToBoq;
+      window.forwardPlanToRfa = forwardPlanToRfa;
+      window.forwardPlanToBoq = forwardPlanToBoq;
       window.handlePlanCsvUpload = handlePlanCsvUpload;
       window.exportPlanCsv = exportPlanCsv;
-
       window.openRowPhotoPicker = openRowPhotoPicker;
       window.onRowPhotoSelected = onRowPhotoSelected;
       window.onPhotoFilesSelected = onPhotoFilesSelected;
       window.updatePhotoCaption = updatePhotoCaption;
       window.deletePhoto = deletePhoto;
       window.openLightbox = openLightbox;
+      window.stepLightbox = stepLightbox;
       window.closeLightbox = closeLightbox;
       window.copyLineSummary = copyLineSummary;
       window.exportCsv = exportCsv;
 
+      window.addEventListener('resize', function () {
+        resizeSignatureCanvases();
+      });
+
+      document.addEventListener('keydown', function (evt) {
+        var lb = document.getElementById('photo-lightbox');
+        if (!lb || lb.classList.contains('hidden')) return;
+        if (evt.key === 'Escape') closeLightbox();
+        else if (evt.key === 'ArrowLeft') stepLightbox(-1);
+        else if (evt.key === 'ArrowRight') stepLightbox(1);
+      });
+
       document.addEventListener('DOMContentLoaded', function () {
         initSignaturePads();
         hydrateAll();
-      });
-
-      window.addEventListener('resize', function () {
-        if (state.activeTab === 'daily') resizeSignatureCanvases();
       });
     })();
   </script>
